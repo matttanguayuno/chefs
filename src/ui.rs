@@ -365,7 +365,7 @@ pub fn nav_item(pal: Palette, glyph_icon: Icon, content: &str, selected: bool, o
         StackPanel { spacing: 4.0,
             Border { width: 64.0, height: 32.0, corner_radius: 16.0, horizontal_alignment: HorizontalAlignment::Center,
                 background: if selected { pal.secondary_container } else { pal.transparent() },
-                {icon(glyph_icon, if selected { pal.on_secondary_container } else { pal.on_surface_variant })}
+                {crate::icons::glyph(glyph_icon, 28.0, if selected { pal.on_secondary_container } else { pal.on_surface_variant })}
             }
             {line(content.to_string(), Type::LabelMedium, if selected { pal.on_surface } else { fg })
                 .font_weight(FontWeight::Normal)
