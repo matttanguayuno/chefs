@@ -12,6 +12,7 @@ use ferroui_base::layout::{HorizontalAlignment, VerticalAlignment};
 use ferroui_base::media::{Color, Stretch};
 use ferroui_controls::Canvas;
 use ferroui_view::prelude::*;
+use crate::ui::button;
 
 /// Name, latitude, longitude and recipes, as MapPage.xaml.cs has them.
 pub const CONTRIBUTORS: [(&str, f64, f64, u32); 3] =

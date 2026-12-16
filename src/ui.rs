@@ -94,10 +94,14 @@ pub fn centered(content: impl Into<String>, style: Type, color: Color) -> El<Tex
 /// One theme for every `Button`: a border with the button's background, corners and padding.
 /// Hover, press and disabled are styled once here; each Chefs style sets its own colours.
 pub fn button_theme() -> Ref<ControlTheme> {
-    control_theme::<Button>()
+    use ferroui_base::{FerroLocator, LocatorExtensions};
+    // The hand cursor needs the platform's cursor factory, which tests do not have.
+    let has_cursors = FerroLocator::current().get_service::<dyn ferroui_base::platform::ICursorFactory>().is_some();
+    let theme = control_theme::<Button>();
+    let theme = if has_cursors { theme.set(InputElement::cursor_property(), Some(Cursor::new(StandardCursorType::Hand))) } else { theme };
+    theme
         .set(TemplatedControl::background_property(), Color::from_argb(0, 0, 0, 0))
         .set(TemplatedControl::padding_property(), ferroui_base::Thickness::uniform(0.0))
-        .set(InputElement::cursor_property(), Some(Cursor::new(StandardCursorType::Hand)))
         .set(ContentControl::horizontal_content_alignment_property(), HorizontalAlignment::Center)
         .set(ContentControl::vertical_content_alignment_property(), VerticalAlignment::Center)
         .template(|| {
@@ -126,6 +130,17 @@ pub fn button_theme() -> Ref<ControlTheme> {
         .nested(style(nesting().pointer_over()).set(Visual::opacity_property(), 0.88))
         .nested(style(nesting().pressed()).set(Visual::opacity_property(), 0.76))
         .build()
+}
+
+thread_local! {
+    static BUTTON_THEME: Ref<ControlTheme> = button_theme();
+}
+
+/// A button with Chefs' own theme set on it. The theme is also the window's implicit Button
+/// theme, but on Windows the Material theme's filled Button won that lookup (a red Skip button
+/// with its text lost), so every button names its theme itself.
+pub fn button() -> El<Button> {
+    BUTTON_THEME.with(|t| ferroui_view::prelude::button().set(ferroui_base::StyledElement::theme_property(), Some(t.clone())))
 }
 
 /// A button's label, with an icon before it when there is one.

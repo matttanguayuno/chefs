@@ -9,6 +9,7 @@ use crate::ui::{self, NavStart, Type};
 use ferroui_base::layout::{HorizontalAlignment, Orientation, VerticalAlignment};
 use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
+use crate::ui::button;
 
 pub const NO_NOTIFICATIONS: &str = "Notifications about your activity, updates, and community interactions will appear here. Stay tuned for recipe inspiration, comments, likes, and more as you engage with the community.";
 

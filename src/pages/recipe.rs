@@ -11,6 +11,7 @@ use ferroui_base::media::{FontFamily, TextAlignment};
 use ferroui_base::CornerRadius;
 use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
+use crate::ui::button;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum DetailTab {

@@ -10,6 +10,7 @@ use ferroui_base::layout::{HorizontalAlignment, VerticalAlignment};
 use ferroui_base::CornerRadius;
 use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
+use crate::ui::button;
 
 pub const NO_FAVORITES: &str = "You haven't added any recipes to your favorites. Start exploring and find delicious recipes to try and love! Once you've found a recipe you enjoy, click on the heart icon to add it to your favorites for easy access later.";
 pub const NO_COOKBOOKS: &str = "It looks like you haven't created any cookbooks yet. Cookbooks are a great way to organize your recipes into collections. ";

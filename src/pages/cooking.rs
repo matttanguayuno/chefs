@@ -12,6 +12,7 @@ use ferroui_base::media::TextAlignment;
 use ferroui_base::CornerRadius;
 use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
+use crate::ui::button;
 
 fn video(store: Store, id: u32, wide: bool) -> Element {
     let pal = store.pal();
