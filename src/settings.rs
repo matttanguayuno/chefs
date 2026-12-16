@@ -46,6 +46,9 @@ pub fn load() -> Settings {
 
 /// Saves the settings; a failure to write is reported and otherwise ignored.
 pub fn save(settings: &Settings) {
+    if cfg!(test) {
+        return;
+    }
     let Some(f) = file() else { return };
     if let Some(dir) = f.parent() {
         let _ = std::fs::create_dir_all(dir);

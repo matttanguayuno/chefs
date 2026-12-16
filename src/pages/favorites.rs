@@ -25,6 +25,7 @@ fn mosaic(store: Store, book: &Cookbook, size: f64) -> Element {
             None => rsx! { Border { background: pal.sunken } },
         })
         .collect();
+    let tiles = crate::ui::keyed(tiles);
     rsx! {
         Border { width: size, height: size, corner_radius: 16.0, clip_to_bounds: true,
             UniformGrid { columns: 2, rows: 2, {tiles} }
@@ -69,6 +70,7 @@ pub fn FavoritesTab() -> Element {
         Part::Recipes => rsx! { Border { margin: (-7.0, 0.0), {card_grid(store, &favs, columns(width, 260.0), 140.0)} } },
         Part::Cookbooks => {
             let cards: Vec<Element> = books.iter().map(|b| cookbook_card(store, b)).collect();
+            let cards = crate::ui::keyed(cards);
             let new = ui::button_el(pal, Kind::Primary, "New cookbook", Some(Icon::Plus), true, move || store.open(Sheet::CookbookEditor(None)))
                 .name("NewCookbook")
                 .horizontal_alignment(HorizontalAlignment::Left);
@@ -165,6 +167,7 @@ pub fn CookbookEditor(id: Option<u32>) -> Element {
                 .into()
         })
         .collect();
+    let rows = crate::ui::keyed(rows);
     let list = if favs.is_empty() {
         ui::empty_state(pal, Icon::Heart, "No favourites to add", "Cookbooks are made from favourites. Heart a few recipes first.")
     } else {

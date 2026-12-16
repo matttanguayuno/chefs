@@ -27,6 +27,7 @@ pub fn Welcome() -> Element {
         .map(|d| rsx! { Border { width: if d == i { 24.0 } else { 8.0 }, height: 8.0, corner_radius: 4.0,
             background: if d == i { pal.primary } else { pal.border } } })
         .collect();
+    let dots = crate::ui::keyed(dots);
     rsx! {
         Grid { row_definitions: [star(1.0), auto()], max_width: 520.0, margin: 24.0,
             StackPanel { spacing: 20.0, vertical_alignment: VerticalAlignment::Center,

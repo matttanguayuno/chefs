@@ -23,6 +23,7 @@ fn group<T: Copy + PartialEq + 'static>(
             ui::chip(pal, text, selected, move || set(if selected { None } else { Some(value) }))
         })
         .collect();
+    let chips = crate::ui::keyed(chips);
     rsx! {
         StackPanel { spacing: 10.0,
             {ui::label(title.to_string(), 15.0, pal.text, ferroui_base::media::FontWeight::Bold)}

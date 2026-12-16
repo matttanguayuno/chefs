@@ -27,6 +27,7 @@ pub fn Profile(user: u32) -> Element {
     };
     let favs = store.favourites.get().len();
     let rows: Vec<Element> = recipes.iter().map(|id| ui::recipe_row(store, store.catalogue.recipe(*id))).collect();
+    let rows = crate::ui::keyed(rows);
     let has_rows = !rows.is_empty();
     let body = rsx! {
         StackPanel { spacing: 18.0, margin: (24.0, 0.0, 24.0, 24.0),

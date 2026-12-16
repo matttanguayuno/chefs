@@ -138,9 +138,13 @@ pub fn Home() -> Element {
     let narrow = store.narrow();
     let card_w = if narrow { 250.0 } else { 280.0 };
     let trending: Vec<Element> = c.trending().into_iter().map(|id| ui::recipe_card(store, c.recipe(id), Some(card_w), 150.0)).collect();
+    let trending = crate::ui::keyed(trending);
     let recent: Vec<Element> = c.recent().into_iter().map(|id| ui::recipe_card(store, c.recipe(id), Some(card_w * 0.85), 120.0)).collect();
+    let recent = crate::ui::keyed(recent);
     let categories: Vec<Element> = c.categories_with_counts().into_iter().map(|(cat, n)| category_tile(store, cat.id, &cat.name, n)).collect();
+    let categories = crate::ui::keyed(categories);
     let cooks: Vec<Element> = c.popular_cooks().into_iter().map(|id| cook(store, id)).collect();
+    let cooks = crate::ui::keyed(cooks);
     let pad = if narrow { 16.0 } else { 32.0 };
     let body = rsx! {
         StackPanel { spacing: 14.0, margin: (pad, 8.0, pad, 32.0),

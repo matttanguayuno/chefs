@@ -76,6 +76,7 @@ fn ingredients(store: Store, recipe: &Recipe) -> Element {
             }
         })
         .collect();
+    let rows = crate::ui::keyed(rows);
     rsx! { StackPanel { name: "Ingredients", spacing: 4.0,
         {ui::label(format!("For {} {}", recipe.serves, if recipe.serves == 1 { "person" } else { "people" }), 13.0, pal.muted, FontWeight::SemiBold)}
         {rows} } }
@@ -105,6 +106,7 @@ fn steps(store: Store, recipe: &Recipe) -> Element {
             }
         })
         .collect();
+    let rows = crate::ui::keyed(rows);
     rsx! { StackPanel { name: "Steps", spacing: 6.0, {rows} } }
 }
 
@@ -166,6 +168,7 @@ fn reviews(store: Store, recipe: &Recipe) -> Element {
             .into()
         })
         .collect();
+    let rows = crate::ui::keyed(rows);
     rsx! { StackPanel { name: "Reviews", spacing: 12.0, {rows} } }
 }
 
@@ -195,6 +198,7 @@ pub fn nutrition(store: Store, recipe: &Recipe) -> Element {
             }
         })
         .collect();
+    let rows = crate::ui::keyed(rows);
     rsx! {
         StackPanel { name: "Nutrition", spacing: 18.0,
             Grid { column_definitions: [auto(), star(1.0)],
@@ -218,9 +222,12 @@ fn copy_to_clipboard(source: Option<ferroui_base::Ref<ferroui_base::FerroObject>
     let Some(top) = TopLevel::get_top_level(visual.as_deref()) else { return false };
     let Some(clipboard) = top.clipboard() else { return false };
     // The task runs on the dispatcher; its handle does not need to be kept.
-    let _ = Dispatcher::ui_thread().invoke_async_task_local(move || async move {
-        let _ = clipboard.set_text_async(Some(&text)).await;
-    });
+    let _ = Dispatcher::ui_thread().spawn_local_with_priority(
+        async move {
+            let _ = clipboard.set_text_async(Some(&text)).await;
+        },
+        ferroui_base::threading::DispatcherPriority::DEFAULT,
+    );
     true
 }
 

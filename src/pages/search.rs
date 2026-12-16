@@ -15,8 +15,9 @@ use ferroui_view::prelude::*;
 pub fn card_grid(store: Store, ids: &[u32], cols: usize, picture: f64) -> Element {
     let c = store.catalogue;
     let cards: Vec<Element> = ids.iter().map(|id| ui::recipe_card(store, c.recipe(*id), None, picture)).collect();
+    let cards = crate::ui::keyed(cards);
     rsx! {
-        UniformGrid { columns: cols as i32, {cards.into_iter().map(|e| rsx! { Border { margin: 7.0, {e} } }).collect::<Vec<_>>()} }
+        UniformGrid { columns: cols as i32, {ui::keyed(cards.into_iter().map(|e| rsx! { Border { margin: 7.0, {e} } }).collect())} }
     }
 }
 
@@ -41,7 +42,7 @@ fn active_filters(store: Store) -> Vec<Element> {
     if let Some(s) = f.serves {
         add(format!("Serves {}", serves_label(s)));
     }
-    out
+    ui::keyed(out)
 }
 
 #[component(rerender)]
@@ -60,6 +61,13 @@ pub fn SearchTab() -> Element {
         let text = draft.get();
         if untrack(|| store.term.get()) != text {
             store.set_term(text);
+        }
+    });
+    // And follows the term when something else sets it.
+    use_effect(move || {
+        let term = store.term.get();
+        if untrack(|| draft.get()) != term {
+            draft.set(term);
         }
     });
     let pad = if narrow { 16.0 } else { 32.0 };
@@ -133,6 +141,7 @@ pub fn SearchTab() -> Element {
                     .into()
             })
             .collect();
+        let history_rows = crate::ui::keyed(history_rows);
         let has_history = !history_rows.is_empty();
         let recommended = store.recommended.get();
         let chefs = store.from_chefs.get();

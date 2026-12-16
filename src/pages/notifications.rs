@@ -54,11 +54,13 @@ pub fn Notifications() -> Element {
                         .into()
                 })
                 .collect();
+            let rows = crate::ui::keyed(rows);
             rsx! { StackPanel { name: format!("Group{}", day.label()), spacing: 4.0,
                 {ui::label(day.label(), 13.0, pal.primary, FontWeight::Bold)}
                 {rows} } }
         })
         .collect();
+    let sections = crate::ui::keyed(sections);
     let body = if sections.is_empty() {
         ui::empty_state(pal, Icon::Bell, "All caught up", match f {
             ReadFilter::Unread => "You've read everything.",

@@ -38,6 +38,7 @@ pub fn MapPage() -> Element {
             }
         })
         .collect();
+    let pins = crate::ui::keyed(pins);
     let map = rsx! {
         Border { name: "Map", corner_radius: 22.0, clip_to_bounds: true, background: land, min_height: 260.0,
             {crate::icons::viewbox_of(rsx! {
@@ -87,6 +88,7 @@ pub fn MapPage() -> Element {
                 .into()
         })
         .collect();
+    let rows = crate::ui::keyed(rows);
     let list = rsx! { StackPanel { name: "NearList", spacing: 4.0, {rows} } };
     let pad = if narrow { 16.0 } else { 28.0 };
     let content = if narrow {

@@ -75,7 +75,7 @@ pub fn header_actions(store: Store) -> Vec<Element> {
         .automation_properties_name("Your profile")
         .on_click(move |_| store.open(Sheet::Profile(me)))
         .into();
-    vec![bell, me_button]
+    ui::keyed(vec![bell, me_button])
 }
 
 #[component(rerender)]
@@ -91,6 +91,7 @@ pub fn MainPage() -> Element {
     };
     let content = rsx! { Border { key: format!("{tab:?}"), {content} } };
     let tabs: Vec<Element> = Tab::ALL.iter().map(|t| tab_button(store, *t, tab, !narrow)).collect();
+    let tabs = crate::ui::keyed(tabs);
     if narrow {
         rsx! {
             Grid { row_definitions: [star(1.0), auto()],

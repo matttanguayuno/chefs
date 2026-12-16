@@ -237,14 +237,6 @@ impl Store {
         });
     }
 
-    /// Replaces the top page.
-    pub fn replace(&self, route: Route) {
-        self.stack.update(|s| {
-            s.pop();
-            s.push(route);
-        });
-    }
-
     pub fn can_go_back(&self) -> bool {
         self.stack.with(|s| s.len() > 1)
     }

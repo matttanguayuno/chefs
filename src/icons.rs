@@ -32,7 +32,6 @@ pub enum Icon {
     Map,
     Reset,
     Ladle,
-    Chevron,
     Utensils,
 }
 
@@ -64,7 +63,6 @@ fn data(icon: Icon) -> PathData {
         Icon::Map => path!("M3.5 6.5 L9 4.5 L15 6.5 L20.5 4.5 V17.5 L15 19.5 L9 17.5 L3.5 19.5 Z M9 4.5 V17.5 M15 6.5 V19.5"),
         Icon::Reset => path!("M5 12 A7 7 0 1 0 7.1 7 M5 4 V8.5 H9.5"),
         Icon::Ladle => path!("M17.5 3 L11.5 12 M3.5 12 H16.5 A6.5 6.5 0 0 1 3.5 12 Z"),
-        Icon::Chevron => path!("M6 9 L12 15 L18 9"),
         Icon::Utensils => path!("M7 3 V21 M4.5 3 V8.5 A2.5 2.5 0 0 0 9.5 8.5 V3 M16.5 21 V3 C14.5 4.5 13.8 7.5 13.8 11 H16.5"),
     }
 }

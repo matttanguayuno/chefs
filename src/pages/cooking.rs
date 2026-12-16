@@ -115,13 +115,15 @@ pub fn Cooking(id: u32) -> Element {
     let progress: Vec<Element> = (0..total)
         .map(|i| rsx! { Border { height: 6.0, corner_radius: 3.0, margin: (2.0, 0.0), background: if i <= s { pal.primary } else { pal.border } } })
         .collect();
+    let progress = crate::ui::keyed(progress);
     let chips = |items: &[String], fill: bool| -> Vec<Element> {
         items
             .iter()
             .map(|t| rsx! { Border { background: if fill { pal.primary_soft } else { pal.sunken }, corner_radius: 14.0, padding: (12.0, 6.0),
                 {ui::label(t.clone(), 13.0, pal.text, FontWeight::Medium)} } })
-            .collect()
+            .collect::<Vec<_>>()
     };
+    let chips = move |items: &[String], fill: bool| ui::keyed(chips(items, fill));
     let ingredients = chips(&st.ingredients, true);
     let cookware = chips(&st.cookware, false);
     let has_ingredients = !ingredients.is_empty();
@@ -187,7 +189,7 @@ pub fn Cooking(id: u32) -> Element {
             }
             Grid { Grid.row: 1, name: "Progress", margin: (14.0, 8.0),
                 column_definitions: (0..total).map(|_| star(1.0)).collect::<Vec<_>>(),
-                {progress.into_iter().enumerate().map(|(i, p)| rsx! { Border { Grid.column: i as i32, {p} } }).collect::<Vec<_>>()}
+                {ui::keyed(progress.into_iter().enumerate().map(|(i, p)| rsx! { Border { Grid.column: i as i32, {p} } }).collect())}
             }
             Border { Grid.row: 2, {crate::pages::scroll(rsx! { Border { margin: 16.0, {content} } })} }
             Grid { Grid.row: 3, column_definitions: [star(1.0), star(1.0)], margin: 16.0,

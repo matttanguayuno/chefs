@@ -35,13 +35,6 @@ pub struct User {
     pub place: Option<Place>,
 }
 
-impl User {
-    /// Up to two initials, for the avatar.
-    pub fn initials(&self) -> String {
-        initials(&self.name)
-    }
-}
-
 pub fn initials(name: &str) -> String {
     name.split_whitespace().filter_map(|w| w.chars().next()).take(2).collect::<String>().to_uppercase()
 }

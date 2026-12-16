@@ -49,6 +49,7 @@ pub fn SettingsSheet() -> Element {
         let t = *t;
         ui::chip(pal, t.label(), theme == t, move || store.set_theme(t))
     }).collect();
+    let themes = crate::ui::keyed(themes);
     let me_id = me.id;
     let body = rsx! {
         StackPanel { spacing: 22.0, margin: (24.0, 8.0, 24.0, 24.0),

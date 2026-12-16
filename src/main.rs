@@ -15,7 +15,7 @@ mod ui;
 use ferroui_base::styling::ThemeVariant;
 use ferroui_controls::{AppBuilder, Application};
 use ferroui_desktop::AppBuilderDesktopExtensions;
-use ferroui_themes_fluent::FluentTheme;
+use ferroui_themes_fluent::{ColorPaletteResources, FluentTheme};
 use ferroui_view::prelude::*;
 use store::Store;
 use theme::ThemeChoice;
@@ -28,6 +28,15 @@ fn main() {
         .start(
             move |app, _| {
                 let fluent = FluentTheme::new();
+                // Fluent's own controls (text boxes, the switch) take Ladle's pine green.
+                for (variant, palette) in [(ThemeVariant::light(), theme::LIGHT), (ThemeVariant::dark(), theme::DARK)] {
+                    let resources = fluent.palettes().try_get_value(&variant).unwrap_or_else(|| {
+                        let created = ColorPaletteResources::new();
+                        fluent.palettes().add(variant.clone(), created.clone());
+                        created
+                    });
+                    resources.set_accent(palette.primary);
+                }
                 app.styles().add(fluent.as_style());
                 let window = mount_window(|| {
                     let store = Store::new(settings::load());

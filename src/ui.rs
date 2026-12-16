@@ -87,8 +87,6 @@ pub fn label(text: impl Into<String>, size: f64, color: Color, weight: FontWeigh
 pub enum Kind {
     /// Pine green, for the one main action.
     Primary,
-    /// Mustard.
-    Accent,
     /// An outline.
     Secondary,
     /// Text only.
@@ -107,7 +105,6 @@ pub fn button_el(
     let text: String = text.into();
     let (bg, fg, border) = match kind {
         Kind::Primary => (pal.primary, pal.on_primary, pal.primary),
-        Kind::Accent => (pal.accent, pal.on_accent, pal.accent),
         Kind::Secondary => (Color::from_argb(0, 0, 0, 0), pal.text, pal.border),
         Kind::Quiet => (Color::from_argb(0, 0, 0, 0), pal.primary, Color::from_argb(0, 0, 0, 0)),
     };
@@ -129,10 +126,6 @@ pub fn button_el(
         .is_enabled(enabled)
         .automation_properties_name(text)
         .on_click(move |_| on())
-}
-
-pub fn text_button(pal: Palette, kind: Kind, text: impl Into<String>, on: impl Fn() + 'static) -> Element {
-    button_el(pal, kind, text, None, true, on).into()
 }
 
 /// A round icon-only button with a spoken name.
@@ -235,6 +228,7 @@ pub fn dish(recipe: &Recipe, corner: f64) -> Element {
         let (x, y) = (160.0 + angle.cos() * r, 100.0 + angle.sin() * r);
         food.push(rsx! { Ellipse { width: 7.0, height: 7.0, fill: mix(b, rgb(0x1F5C4A), 0.6), Canvas.left: x, Canvas.top: y } });
     }
+    let food = keyed(food);
     let side = next() > 0.5;
     let sx = if side { 36.0 } else { 236.0 };
     rsx! {
@@ -395,10 +389,20 @@ pub fn tab_bar<T: Copy + PartialEq + 'static>(pal: Palette, items: &[(T, String)
                 .into()
         })
         .collect();
+    let tabs = keyed(tabs);
     rsx! {
         StackPanel { spacing: 0.0,
             StackPanel { orientation: Orientation::Horizontal, {tabs} }
             Border { height: 1.0, background: pal.border }
         }
     }
+}
+
+/// Gives each element of a list built once a key by position, unless it has one.
+pub fn keyed(items: Vec<Element>) -> Vec<Element> {
+    items
+        .into_iter()
+        .enumerate()
+        .map(|(i, e)| if e.key().is_some() { e } else { ferroui_view::element::with_key(e, ferroui_view::Key::from(i)) })
+        .collect()
 }
