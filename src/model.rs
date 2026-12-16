@@ -1,4 +1,5 @@
-//! The domain: recipes and what is done with them. No user interface here.
+//! The domain, as Uno Chefs has it: recipes, cooks, categories, cookbooks, notifications, and
+//! the rules of search and of the labels. No user interface here.
 
 use chrono::{Duration, NaiveDate, NaiveDateTime};
 use serde::Deserialize;
@@ -6,45 +7,38 @@ use serde::Deserialize;
 pub type RecipeId = u32;
 pub type UserId = u32;
 pub type CategoryId = u32;
+pub type CookbookId = u32;
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Category {
     pub id: CategoryId,
     pub name: String,
     pub color: String,
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
-pub struct Place {
-    /// Position on the drawn map, 0 to 1 across and down.
-    pub x: f64,
-    pub y: f64,
-    /// Distance from the user.
-    pub km: f64,
+    /// The file stem of its picture under assets/images/categories.
+    pub icon: String,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct User {
     pub id: UserId,
     pub name: String,
-    pub bio: String,
+    pub description: String,
     pub email: String,
     pub phone: String,
     pub followers: u32,
     pub following: u32,
-    pub place: Option<Place>,
+    /// The number of recipes shown on cards and the profile (Uno's `Recipes` field).
+    pub recipes: u32,
+    /// The file stem of the photo under assets/images/profiles.
+    pub image: String,
 }
 
-pub fn initials(name: &str) -> String {
-    name.split_whitespace().filter_map(|w| w.chars().next()).take(2).collect::<String>().to_uppercase()
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash)]
 #[serde(from = "u8")]
 pub enum Difficulty {
     Beginner,
     Intermediate,
-    Advanced,
+    Difficult,
 }
 
 impl From<u8> for Difficulty {
@@ -52,18 +46,18 @@ impl From<u8> for Difficulty {
         match value {
             0 => Difficulty::Beginner,
             1 => Difficulty::Intermediate,
-            _ => Difficulty::Advanced,
+            _ => Difficulty::Difficult,
         }
     }
 }
 
 impl Difficulty {
-    pub const ALL: [Difficulty; 3] = [Difficulty::Beginner, Difficulty::Intermediate, Difficulty::Advanced];
+    pub const ALL: [Difficulty; 3] = [Difficulty::Beginner, Difficulty::Intermediate, Difficulty::Difficult];
     pub fn label(self) -> &'static str {
         match self {
-            Difficulty::Beginner => "Easy",
-            Difficulty::Intermediate => "Medium",
-            Difficulty::Advanced => "Hard",
+            Difficulty::Beginner => "Beginner",
+            Difficulty::Intermediate => "Intermediate",
+            Difficulty::Difficult => "Difficult",
         }
     }
 }
@@ -76,69 +70,93 @@ pub struct Ingredient {
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Step {
-    pub title: String,
+    pub number: u32,
+    pub name: String,
     pub description: String,
-    pub minutes: u32,
+    pub seconds: u32,
     pub cookware: Vec<String>,
     pub ingredients: Vec<String>,
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
-pub struct Nutrition {
-    /// Grams per serving.
-    pub protein: f64,
-    pub carbs: f64,
-    pub fat: f64,
-}
-
-impl Nutrition {
-    /// Daily reference amounts the chart measures against, in grams.
-    pub const DAILY: Nutrition = Nutrition { protein: 50.0, carbs: 260.0, fat: 70.0 };
-
-    /// Share of the daily reference, 0 to 1, for protein, carbs and fat.
-    pub fn shares(&self) -> [f64; 3] {
-        let d = Self::DAILY;
-        [(self.protein / d.protein).min(1.0), (self.carbs / d.carbs).min(1.0), (self.fat / d.fat).min(1.0)]
-    }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Review {
     pub author: UserId,
-    pub days_ago: i64,
+    /// The name and photo as the review carries them.
+    pub name: String,
+    pub image: String,
+    pub date: NaiveDate,
     pub text: String,
-    /// Users who liked or disliked it, not counting the signed-in user.
     pub likes: Vec<UserId>,
     pub dislikes: Vec<UserId>,
 }
+
+/// Grams per serving and the reference for the chart. Uno's API gives every recipe the same.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Nutrition {
+    pub protein: f64,
+    pub protein_base: f64,
+    pub carbs: f64,
+    pub carbs_base: f64,
+    pub fat: f64,
+    pub fat_base: f64,
+}
+
+pub const NUTRITION: Nutrition =
+    Nutrition { protein: 30.0, protein_base: 110.0, carbs: 101.0, carbs_base: 300.0, fat: 30.0, fat_base: 75.0 };
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Recipe {
     pub id: RecipeId,
     pub name: String,
-    pub category: CategoryId,
     pub author: UserId,
-    pub minutes: u32,
+    pub category: CategoryId,
+    /// The cooking time in seconds.
+    pub seconds: u32,
     pub difficulty: Difficulty,
     pub serves: u8,
-    pub calories: u32,
+    /// As Uno writes it: "250 kcal".
+    pub calories: String,
+    pub details: String,
     pub date: NaiveDate,
-    /// Three colours for the drawn illustration.
-    pub colors: [String; 3],
-    pub trending: bool,
-    pub popularity: u32,
+    /// The file stem of the photo under assets/images/recipes.
+    pub image: String,
     pub ingredients: Vec<Ingredient>,
     pub steps: Vec<Step>,
-    pub nutrition: Nutrition,
     pub reviews: Vec<Review>,
 }
 
-/// How long a recipe takes, as people say it.
-pub fn duration_label(minutes: u32) -> String {
-    match (minutes / 60, minutes % 60) {
-        (0, m) => format!("{m} min"),
-        (h, 0) => format!("{h} h"),
-        (h, m) => format!("{h} h {m} min"),
+/// Hours and minutes of a duration, as .NET's TimeSpan `Hours` and `Minutes` give them.
+fn hours_minutes(seconds: u32) -> (u32, u32) {
+    ((seconds / 3600) % 24, (seconds / 60) % 60)
+}
+
+impl Recipe {
+    /// Uno's `TimeCal`: "16 mins • 250 kcal", or "1 hour 45 mins • …" past an hour.
+    pub fn time_cal(&self) -> String {
+        let (h, m) = hours_minutes(self.seconds);
+        if self.seconds > 3600 {
+            format!("{h} hour {m} mins • {}", self.calories)
+        } else {
+            format!("{m} mins • {}", self.calories)
+        }
+    }
+
+    /// Uno's `TimeSpanToStringConverter`, for the recipe's facts: " 10 mins", "1 hour. 45 mins".
+    pub fn cook_time(&self) -> String {
+        let (h, m) = hours_minutes(self.seconds);
+        let hours = if h > 0 { format!("{h} hour.") } else { String::new() };
+        let minutes = if m > 0 { format!("{m} mins") } else { String::new() };
+        format!("{hours} {minutes}")
+    }
+
+    /// The calories without their unit, for the chart: "350 kcal" gives "350".
+    pub fn calories_amount(&self) -> String {
+        let n = self.calories.chars().count();
+        if n > 4 {
+            self.calories.chars().take(n - 4).collect::<String>().trim().to_string()
+        } else {
+            self.calories.clone()
+        }
     }
 }
 
@@ -176,10 +194,14 @@ impl TimeLimit {
             TimeLimit::Under60 => 60,
         }
     }
+    /// Uno's `CookingTimeFormatter`: "15 min".
     pub fn label(self) -> String {
-        format!("Under {} min", self.minutes())
+        format!("{} min", self.minutes())
     }
 }
+
+/// The serving counts the filter offers.
+pub const SERVES: [u8; 5] = [1, 2, 3, 4, 5];
 
 /// The filters of a search. Each is single-or-none; every one that is set must match.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -192,132 +214,92 @@ pub struct SearchFilter {
 }
 
 impl SearchFilter {
-    pub fn is_empty(&self) -> bool {
-        *self == SearchFilter::default()
+    pub fn has_filter(&self) -> bool {
+        *self != SearchFilter::default()
     }
 
-    /// How many filters are set.
-    pub fn count(&self) -> usize {
-        [self.group.is_some(), self.category.is_some(), self.time.is_some(), self.difficulty.is_some(), self.serves.is_some()]
-            .into_iter()
-            .filter(|set| *set)
-            .count()
-    }
-
-    /// Whether `recipe` passes every filter that is set, except the group, which picks the
-    /// starting list instead. The time limit is strict: under 15 excludes 15.
+    /// Uno's `SearchFilter.Match`. The group is not checked here: it picks where a search starts.
     pub fn matches(&self, recipe: &Recipe) -> bool {
-        self.category.is_none_or(|c| recipe.category == c)
-            && self.time.is_none_or(|t| recipe.minutes < t.minutes())
-            && self.difficulty.is_none_or(|d| recipe.difficulty == d)
-            && self.serves.is_none_or(|s| serves_matches(s, recipe.serves))
+        self.difficulty.is_none_or(|d| d == recipe.difficulty)
+            && self.time.is_none_or(|t| recipe.seconds < t.minutes() * 60)
+            && self.category.is_none_or(|c| c == recipe.category)
+            && self.serves.is_none_or(|s| s == recipe.serves)
     }
 }
 
-/// The highest Serves option, which means that many or more.
-pub const SERVES_MAX: u8 = 5;
-
-/// Whether a recipe serving `serves` passes the Serves option `option` (5 means 5 or more).
-pub fn serves_matches(option: u8, serves: u8) -> bool {
-    if option >= SERVES_MAX {
-        serves >= SERVES_MAX
-    } else {
-        serves == option
-    }
-}
-
-pub fn serves_label(option: u8) -> String {
-    if option >= SERVES_MAX {
-        format!("{SERVES_MAX}+")
-    } else {
-        option.to_string()
-    }
-}
-
-/// The whole catalogue, as the data layer loads it.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct Catalogue {
-    pub categories: Vec<Category>,
     pub users: Vec<User>,
+    pub categories: Vec<Category>,
     pub recipes: Vec<Recipe>,
+    pub current_user: UserId,
 }
-
-/// How many recipes the Popular group holds.
-pub const POPULAR_COUNT: usize = 8;
-/// How many recipes Recently added holds.
-pub const RECENT_COUNT: usize = 7;
 
 impl Catalogue {
     pub fn recipe(&self, id: RecipeId) -> &Recipe {
-        self.recipes.iter().find(|r| r.id == id).expect("known recipe")
+        self.recipes.iter().find(|r| r.id == id).expect("a recipe of the catalogue")
     }
 
     pub fn user(&self, id: UserId) -> &User {
-        self.users.iter().find(|u| u.id == id).expect("known user")
+        self.users.iter().find(|u| u.id == id).expect("a user of the catalogue")
     }
 
     pub fn category(&self, id: CategoryId) -> &Category {
-        self.categories.iter().find(|c| c.id == id).expect("known category")
+        self.categories.iter().find(|c| c.id == id).expect("a category of the catalogue")
     }
 
-    /// Categories with how many recipes each holds.
+    /// Every category with its number of recipes, in the file's order.
     pub fn categories_with_counts(&self) -> Vec<(&Category, usize)> {
         self.categories.iter().map(|c| (c, self.recipes.iter().filter(|r| r.category == c.id).count())).collect()
     }
 
+    /// Uno's API: the first 10 recipes of the file.
     pub fn trending(&self) -> Vec<RecipeId> {
-        self.recipes.iter().filter(|r| r.trending).map(|r| r.id).collect()
+        self.recipes.iter().take(10).map(|r| r.id).collect()
     }
 
+    /// Uno's API: the first 15 recipes of the file.
     pub fn popular(&self) -> Vec<RecipeId> {
-        let mut all: Vec<&Recipe> = self.recipes.iter().collect();
-        all.sort_by(|a, b| b.popularity.cmp(&a.popularity).then(a.id.cmp(&b.id)));
-        all.into_iter().take(POPULAR_COUNT).map(|r| r.id).collect()
+        self.recipes.iter().take(15).map(|r| r.id).collect()
     }
 
-    /// The newest recipes, newest first.
+    /// The 7 newest, ties in file order.
     pub fn recent(&self) -> Vec<RecipeId> {
         let mut all: Vec<&Recipe> = self.recipes.iter().collect();
-        all.sort_by(|a, b| b.date.cmp(&a.date).then(b.id.cmp(&a.id)));
-        all.into_iter().take(RECENT_COUNT).map(|r| r.id).collect()
+        all.sort_by(|a, b| b.date.cmp(&a.date));
+        all.into_iter().take(7).map(|r| r.id).collect()
     }
 
-    /// The recipes a user wrote.
+    pub fn all(&self) -> Vec<RecipeId> {
+        self.recipes.iter().map(|r| r.id).collect()
+    }
+
     pub fn by_author(&self, user: UserId) -> Vec<RecipeId> {
         self.recipes.iter().filter(|r| r.author == user).map(|r| r.id).collect()
     }
 
-    /// Cooks ordered by followers, most first.
-    pub fn popular_cooks(&self) -> Vec<UserId> {
-        let mut all: Vec<&User> = self.users.iter().filter(|u| !self.by_author(u.id).is_empty()).collect();
-        all.sort_by(|a, b| b.followers.cmp(&a.followers));
-        all.into_iter().map(|u| u.id).collect()
+    /// Every cook but the signed-in user, in the file's order.
+    pub fn popular_creators(&self) -> Vec<UserId> {
+        self.users.iter().filter(|u| u.id != self.current_user).map(|u| u.id).collect()
     }
 
-    /// Cooks with a place, nearest first.
-    pub fn nearby_cooks(&self) -> Vec<UserId> {
-        let mut all: Vec<&User> = self.users.iter().filter(|u| u.place.is_some()).collect();
-        all.sort_by(|a, b| a.place.unwrap().km.total_cmp(&b.place.unwrap().km));
-        all.into_iter().map(|u| u.id).collect()
-    }
-
-    /// The search: the group picks the starting list (all recipes when none), then the text
-    /// (in the recipe name or its category name, case ignored) and the other filters narrow it.
+    /// Uno's search: start from the group (or everything), keep names or category names that
+    /// contain the text, then apply the other filters.
     pub fn search(&self, term: &str, filter: &SearchFilter) -> Vec<RecipeId> {
         let start = match filter.group {
             Some(Group::Popular) => self.popular(),
             Some(Group::Trending) => self.trending(),
             Some(Group::Recent) => self.recent(),
-            None => self.recipes.iter().map(|r| r.id).collect(),
+            None => self.all(),
         };
-        let term = term.trim().to_lowercase();
+        let needle = term.to_lowercase();
         start
             .into_iter()
             .map(|id| self.recipe(id))
             .filter(|r| {
-                term.is_empty()
-                    || r.name.to_lowercase().contains(&term)
-                    || self.category(r.category).name.to_lowercase().contains(&term)
+                term.trim().is_empty()
+                    || r.name.to_lowercase().contains(&needle)
+                    || self.category(r.category).name.to_lowercase().contains(&needle)
             })
             .filter(|r| filter.matches(r))
             .map(|r| r.id)
@@ -325,62 +307,15 @@ impl Catalogue {
     }
 }
 
-/// How many searches are kept; the screen shows the first three.
-pub const HISTORY_KEPT: usize = 10;
-pub const HISTORY_SHOWN: usize = 3;
-
-/// Records a search term, newest first. While a term is being typed only one entry is kept:
-/// when the new text contains the newest entry or is contained in it, it replaces it.
-/// Blank text is not recorded, and an older copy of the same term is dropped.
-pub fn record_search(history: &mut Vec<String>, term: &str) {
-    let term = term.trim();
-    if term.is_empty() {
-        return;
-    }
-    let lower = term.to_lowercase();
-    if let Some(newest) = history.first() {
-        let newest = newest.to_lowercase();
-        if lower.contains(&newest) || newest.contains(&lower) {
-            history.remove(0);
-        }
-    }
-    history.retain(|h| h.to_lowercase() != lower);
-    history.insert(0, term.to_string());
-    history.truncate(HISTORY_KEPT);
-}
-
 #[derive(Clone, Debug, Deserialize, PartialEq)]
-pub struct NotificationData {
-    pub id: u32,
-    pub title: String,
-    pub text: String,
-    pub hours_ago: i64,
-    pub read: bool,
-}
-
-#[derive(Clone, Debug, PartialEq)]
 pub struct Notification {
-    pub id: u32,
     pub title: String,
-    pub text: String,
-    pub at: NaiveDateTime,
+    pub description: String,
     pub read: bool,
+    pub date: NaiveDate,
 }
 
-impl Notification {
-    /// The sample notifications, placed relative to `now`.
-    pub fn from_data(data: &NotificationData, now: NaiveDateTime) -> Self {
-        Notification {
-            id: data.id,
-            title: data.title.clone(),
-            text: data.text.clone(),
-            at: now - Duration::hours(data.hours_ago),
-            read: data.read,
-        }
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DayGroup {
     Today,
     Yesterday,
@@ -395,16 +330,22 @@ impl DayGroup {
             DayGroup::Older => "Older",
         }
     }
+}
 
-    /// By calendar date, so a notification is in exactly one group.
-    pub fn of(at: NaiveDateTime, now: NaiveDateTime) -> DayGroup {
-        let days = (now.date() - at.date()).num_days();
-        match days {
-            ..=0 => DayGroup::Today,
-            1 => DayGroup::Yesterday,
-            _ => DayGroup::Older,
-        }
-    }
+/// Uno's `GroupedNotification`: today's date, yesterday's date, or before this time yesterday.
+/// A notification of yesterday is in Yesterday and, being before this time yesterday, in Older
+/// too, as in Uno.
+pub fn group_notifications(items: &[Notification], now: NaiveDateTime) -> Vec<(DayGroup, Vec<Notification>)> {
+    let today = now.date();
+    let yesterday = (now - Duration::days(1)).date();
+    let cutoff = now - Duration::days(1);
+    let pick = |keep: &dyn Fn(&Notification) -> bool| items.iter().filter(|n| keep(n)).cloned().collect::<Vec<_>>();
+    let groups = [
+        (DayGroup::Today, pick(&|n| n.date == today)),
+        (DayGroup::Yesterday, pick(&|n| n.date == yesterday)),
+        (DayGroup::Older, pick(&|n| n.date.and_hms_opt(0, 0, 0).unwrap() < cutoff)),
+    ];
+    groups.into_iter().filter(|(_, list)| !list.is_empty()).collect()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -432,75 +373,28 @@ impl ReadFilter {
     }
 }
 
-/// Notifications that pass `filter`, newest first, in groups Today, Yesterday, Older; empty
-/// groups are left out.
-pub fn group_notifications(items: &[Notification], filter: ReadFilter, now: NaiveDateTime) -> Vec<(DayGroup, Vec<Notification>)> {
-    let mut kept: Vec<&Notification> = items.iter().filter(|n| filter.keeps(n.read)).collect();
-    kept.sort_by(|a, b| b.at.cmp(&a.at));
-    let mut groups: Vec<(DayGroup, Vec<Notification>)> = Vec::new();
-    for n in kept {
-        let g = DayGroup::of(n.at, now);
-        match groups.last_mut() {
-            Some((last, list)) if *last == g => list.push(n.clone()),
-            _ => groups.push((g, vec![n.clone()])),
-        }
-    }
-    groups
-}
-
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Cookbook {
-    pub id: u32,
+    pub id: CookbookId,
     pub name: String,
+    pub owner: UserId,
     pub recipes: Vec<RecipeId>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum CookbookError {
-    NoName,
-    NoRecipes,
+/// Uno's rule for saving a cookbook: a name and at least one recipe.
+pub fn can_save_cookbook(name: &str, recipes: &[RecipeId]) -> bool {
+    !name.trim().is_empty() && !recipes.is_empty()
 }
 
-impl CookbookError {
-    pub fn message(&self) -> &'static str {
-        match self {
-            CookbookError::NoName => "Give the cookbook a name.",
-            CookbookError::NoRecipes => "Pick at least one recipe for the cookbook.",
-        }
-    }
-}
+pub const COOKBOOK_ERROR: (&str, &str) = ("Error", "Please write a cookbook name and select one recipe.");
 
-/// Checks a cookbook before it is saved: a name and at least one recipe.
-pub fn validate_cookbook(name: &str, recipes: &[RecipeId]) -> Result<(), CookbookError> {
-    if name.trim().is_empty() {
-        Err(CookbookError::NoName)
-    } else if recipes.is_empty() {
-        Err(CookbookError::NoRecipes)
-    } else {
-        Ok(())
-    }
-}
-
-/// How many favourites the cookbook editor shows per page.
-pub const PAGE_SIZE: usize = 20;
-
-/// Page `page` (from 0) of `items`.
-pub fn page<T: Clone>(items: &[T], page: usize) -> Vec<T> {
-    items.iter().skip(page * PAGE_SIZE).take(PAGE_SIZE).cloned().collect()
-}
-
-pub fn page_count(len: usize) -> usize {
-    len.div_ceil(PAGE_SIZE).max(1)
-}
-
-/// The vote of the signed-in user on a review.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Vote {
     Like,
     Dislike,
 }
 
-/// The vote after the user presses `pressed`: pressing the current vote again takes it back.
+/// Pressing a thumb: the same thumb again takes the vote back, the other one changes it.
 pub fn next_vote(current: Option<Vote>, pressed: Vote) -> Option<Vote> {
     if current == Some(pressed) {
         None
@@ -509,219 +403,112 @@ pub fn next_vote(current: Option<Vote>, pressed: Vote) -> Option<Vote> {
     }
 }
 
-/// Like and dislike counts of a review, the user's vote included.
-pub fn vote_counts(review: &Review, mine: Option<Vote>) -> (usize, usize) {
-    (
-        review.likes.len() + usize::from(mine == Some(Vote::Like)),
-        review.dislikes.len() + usize::from(mine == Some(Vote::Dislike)),
-    )
+/// The counts of a review with the user's vote: the others' votes plus the user's.
+pub fn vote_counts(review: &Review, me: UserId, mine: Option<Vote>) -> (usize, usize) {
+    let likes = review.likes.iter().filter(|u| **u != me).count();
+    let dislikes = review.dislikes.iter().filter(|u| **u != me).count();
+    (likes + usize::from(mine == Some(Vote::Like)), dislikes + usize::from(mine == Some(Vote::Dislike)))
 }
 
-/// Whether the login form can be sent: both fields non-blank.
-pub fn can_sign_in(user: &str, password: &str) -> bool {
+/// The user's vote as the data has it.
+pub fn initial_vote(review: &Review, me: UserId) -> Option<Vote> {
+    if review.likes.contains(&me) {
+        Some(Vote::Like)
+    } else if review.dislikes.contains(&me) {
+        Some(Vote::Dislike)
+    } else {
+        None
+    }
+}
+
+/// Login needs a user name and a password; any will do (the sign-in is mocked, as in Uno).
+pub fn can_login(user: &str, password: &str) -> bool {
     !user.trim().is_empty() && !password.trim().is_empty()
 }
 
-/// Whether the registration form can be sent.
-pub fn can_register(user: &str, email: &str, password: &str) -> bool {
-    can_sign_in(user, password) && email.contains('@') && email.trim().len() >= 3
-}
-
-/// Seconds as m:ss.
-pub fn clock(seconds: u32) -> String {
-    format!("{}:{:02}", seconds / 60, seconds % 60)
+/// Uno's Settings keeps only digits in the phone number.
+pub fn digits_only(text: &str) -> String {
+    text.chars().filter(|c| c.is_ascii_digit()).collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::NaiveDate;
 
-    fn recipe(id: RecipeId, name: &str, category: CategoryId, minutes: u32, difficulty: u8, serves: u8) -> Recipe {
-        Recipe {
-            id,
-            name: name.into(),
-            category,
-            author: 1,
-            minutes,
-            difficulty: difficulty.into(),
-            serves,
-            calories: 100,
-            date: NaiveDate::from_ymd_opt(2026, 1, id).unwrap(),
-            colors: ["#000".into(), "#111".into(), "#222".into()],
-            trending: id % 2 == 0,
-            popularity: id * 10,
-            ingredients: vec![],
-            steps: vec![],
-            nutrition: Nutrition { protein: 1.0, carbs: 1.0, fat: 1.0 },
-            reviews: vec![],
-        }
+    fn catalogue() -> &'static Catalogue {
+        crate::data::catalogue()
     }
 
-    fn catalogue() -> Catalogue {
-        Catalogue {
-            categories: vec![
-                Category { id: 1, name: "Breakfast".into(), color: "#fff".into() },
-                Category { id: 2, name: "Soups".into(), color: "#fff".into() },
-            ],
-            users: vec![],
-            recipes: vec![
-                recipe(1, "Pancakes", 1, 15, 0, 2),
-                recipe(2, "Tomato soup", 2, 14, 1, 4),
-                recipe(3, "Porridge", 1, 29, 0, 1),
-                recipe(4, "Lentil soup", 2, 60, 2, 4),
-                recipe(5, "Waffles", 1, 59, 1, 2),
-                recipe(6, "Bean soup", 2, 30, 0, 5),
-                recipe(7, "Granola", 1, 40, 0, 3),
-                recipe(8, "Fish soup", 2, 45, 2, 4),
-                recipe(9, "Eggs", 1, 5, 0, 1),
-            ],
-        }
+    fn named(name: &str) -> &'static Recipe {
+        catalogue().recipes.iter().find(|r| r.name == name).unwrap()
     }
 
     #[test]
-    fn time_filter_is_strict() {
-        let c = catalogue();
-        let f = |t| SearchFilter { time: Some(t), ..Default::default() };
-        assert_eq!(c.search("", &f(TimeLimit::Under15)), vec![2, 9], "15 is not under 15");
-        assert_eq!(c.search("", &f(TimeLimit::Under30)), vec![1, 2, 3, 9], "30 is not under 30");
-        assert_eq!(c.search("", &f(TimeLimit::Under60)), vec![1, 2, 3, 5, 6, 7, 8, 9]);
+    fn labels_follow_uno() {
+        assert_eq!(named("Avocado Toast").time_cal(), "16 mins • 250 kcal");
+        let lasagna = named("Homemade lasagna");
+        assert_eq!(lasagna.time_cal(), format!("1 hour 45 mins • {}", lasagna.calories));
+        assert_eq!(named("Fresh Salad Thaid").cook_time(), " 10 mins");
+        assert_eq!(lasagna.cook_time(), "1 hour. 45 mins");
+        assert_eq!(named("Fresh Salad Thaid").calories_amount(), "350");
+        assert_eq!(TimeLimit::Under15.label(), "15 min");
+        assert_eq!(Difficulty::Difficult.label(), "Difficult");
     }
 
     #[test]
-    fn every_set_filter_must_match() {
+    fn groups_follow_uno_api() {
         let c = catalogue();
-        let f = SearchFilter { category: Some(2), difficulty: Some(Difficulty::Advanced), serves: Some(4), ..Default::default() };
-        assert_eq!(c.search("", &f), vec![4, 8]);
-        let f = SearchFilter { time: Some(TimeLimit::Under60), ..f };
-        assert_eq!(c.search("", &f), vec![8]);
-        assert_eq!(f.count(), 4);
-        let five = SearchFilter { serves: Some(5), ..Default::default() };
-        assert_eq!(c.search("", &five), vec![6], "5 means five or more");
-        let mut big = recipe(10, "Buns", 1, 90, 1, 12);
-        big.trending = false;
-        assert!(five.matches(&big));
-        assert!(!SearchFilter { serves: Some(4), ..Default::default() }.matches(&big));
+        assert_eq!(c.trending().len(), 10);
+        assert_eq!(c.popular().len(), 15);
+        assert_eq!(c.trending()[0], named("Avocado Toast").id);
+        let recent: Vec<_> = c.recent().iter().map(|id| c.recipe(*id).name.clone()).collect();
+        assert_eq!(&recent[..3], ["Avocado Toast", "Fresh Salad Thaid", "Avocado Salad"]);
+        assert_eq!(recent.len(), 7);
+        assert!(!c.popular_creators().contains(&c.current_user));
     }
 
     #[test]
-    fn group_picks_the_start_and_text_narrows_it() {
+    fn search_is_text_then_filters() {
         let c = catalogue();
-        let trending = SearchFilter { group: Some(Group::Trending), ..Default::default() };
-        assert_eq!(c.search("", &trending), vec![2, 4, 6, 8]);
-        assert_eq!(c.search("SOUP", &trending), vec![2, 4, 6, 8], "category name matches too");
-        assert_eq!(c.search("lentil", &trending), vec![4]);
+        assert_eq!(c.search("", &SearchFilter::default()).len(), c.recipes.len());
+        let salmon = c.search("SALMON", &SearchFilter::default());
+        assert!(salmon.len() >= 3 && salmon.iter().all(|id| c.recipe(*id).name.to_lowercase().contains("salmon")));
+        // Text matches the category name too.
+        let snack = c.search("snack", &SearchFilter::default());
+        assert!(!snack.is_empty() && snack.iter().all(|id| c.category(c.recipe(*id).category).name == "Snack"));
+        let quick = SearchFilter { time: Some(TimeLimit::Under15), ..Default::default() };
+        assert!(c.search("", &quick).iter().all(|id| c.recipe(*id).seconds < 900));
+        let two = SearchFilter { serves: Some(2), ..Default::default() };
+        assert!(c.search("", &two).is_empty(), "every Uno recipe serves 1");
         let recent = SearchFilter { group: Some(Group::Recent), ..Default::default() };
-        assert_eq!(c.search("", &recent), vec![9, 8, 7, 6, 5, 4, 3], "seven newest, newest first");
-        let popular = SearchFilter { group: Some(Group::Popular), ..Default::default() };
-        assert_eq!(c.search("", &popular).len(), POPULAR_COUNT);
-        assert_eq!(c.search("", &popular)[0], 9);
+        assert_eq!(c.search("", &recent), c.recent());
     }
 
     #[test]
-    fn text_matches_name_or_category_ignoring_case() {
-        let c = catalogue();
-        assert_eq!(c.search("  breakfast ", &SearchFilter::default()), vec![1, 3, 5, 7, 9]);
-        assert_eq!(c.search("waf", &SearchFilter::default()), vec![5]);
-        assert!(c.search("zzz", &SearchFilter::default()).is_empty());
-    }
-
-    #[test]
-    fn history_keeps_one_entry_while_typing() {
-        let mut h = Vec::new();
-        for t in ["p", "pa", "pan", "panc"] {
-            record_search(&mut h, t);
-        }
-        assert_eq!(h, vec!["panc"]);
-        record_search(&mut h, "pan");
-        assert_eq!(h, vec!["pan"], "deleting letters also replaces");
-        record_search(&mut h, "soup");
-        assert_eq!(h, vec!["soup", "pan"]);
-        record_search(&mut h, "   ");
-        assert_eq!(h, vec!["soup", "pan"], "blank is not recorded");
-        record_search(&mut h, "rice");
-        record_search(&mut h, "Pan");
-        assert_eq!(h, vec!["Pan", "rice", "soup"], "an older copy moves to the front");
-    }
-
-    #[test]
-    fn history_is_bounded() {
-        let mut h = Vec::new();
-        for i in 0..30 {
-            record_search(&mut h, &format!("{}", char::from(b'a' + (i % 26) as u8)).repeat(1 + i / 26));
-        }
-        assert_eq!(h.len(), HISTORY_KEPT);
-    }
-
-    fn at(day: u32, hour: u32) -> NaiveDateTime {
-        NaiveDate::from_ymd_opt(2026, 12, day).unwrap().and_hms_opt(hour, 0, 0).unwrap()
-    }
-
-    #[test]
-    fn notifications_group_by_calendar_date() {
-        let now = at(16, 9);
-        assert_eq!(DayGroup::of(at(16, 0), now), DayGroup::Today);
-        assert_eq!(DayGroup::of(at(15, 23), now), DayGroup::Yesterday, "ten hours ago is yesterday");
-        assert_eq!(DayGroup::of(at(15, 1), now), DayGroup::Yesterday, "32 hours ago is still yesterday");
-        assert_eq!(DayGroup::of(at(14, 23), now), DayGroup::Older);
-    }
-
-    #[test]
-    fn notifications_filter_and_group_once() {
-        let now = at(16, 9);
-        let n = |id, at, read| Notification { id, title: String::new(), text: String::new(), at, read };
-        let items = vec![n(1, at(14, 8), true), n(2, at(16, 8), false), n(3, at(15, 2), true), n(4, at(16, 1), true)];
-        let all = group_notifications(&items, ReadFilter::All, now);
-        let shape: Vec<(DayGroup, Vec<u32>)> = all.iter().map(|(g, l)| (*g, l.iter().map(|n| n.id).collect())).collect();
-        assert_eq!(shape, vec![(DayGroup::Today, vec![2, 4]), (DayGroup::Yesterday, vec![3]), (DayGroup::Older, vec![1])]);
-        let unread = group_notifications(&items, ReadFilter::Unread, now);
-        assert_eq!(unread.len(), 1);
-        assert_eq!(unread[0].1[0].id, 2);
-        let read = group_notifications(&items, ReadFilter::Read, now);
-        assert_eq!(read.iter().map(|(_, l)| l.len()).sum::<usize>(), 3);
-    }
-
-    #[test]
-    fn cookbook_needs_name_and_recipe() {
-        assert_eq!(validate_cookbook("  ", &[1]), Err(CookbookError::NoName));
-        assert_eq!(validate_cookbook("Mine", &[]), Err(CookbookError::NoRecipes));
-        assert_eq!(validate_cookbook("Mine", &[1]), Ok(()));
-    }
-
-    #[test]
-    fn paging() {
-        let items: Vec<u32> = (0..45).collect();
-        assert_eq!(page(&items, 0).len(), 20);
-        assert_eq!(page(&items, 2), vec![40, 41, 42, 43, 44]);
-        assert_eq!(page_count(45), 3);
-        assert_eq!(page_count(0), 1);
+    fn notifications_group_by_date() {
+        let n = |d: &str, read| Notification { title: "t".into(), description: "d".into(), read, date: d.parse().unwrap() };
+        let now = NaiveDate::from_ymd_opt(2026, 12, 16).unwrap().and_hms_opt(12, 0, 0).unwrap();
+        let list = [n("2026-12-16", false), n("2026-12-15", true), n("2022-10-18", true)];
+        let groups = group_notifications(&list, now);
+        let names: Vec<_> = groups.iter().map(|(g, l)| (*g, l.len())).collect();
+        assert_eq!(names, vec![(DayGroup::Today, 1), (DayGroup::Yesterday, 1), (DayGroup::Older, 2)]);
     }
 
     #[test]
     fn votes_toggle_and_count() {
-        assert_eq!(next_vote(None, Vote::Like), Some(Vote::Like));
+        let r = &named("Fresh Salad Thaid").reviews[0];
+        assert_eq!(vote_counts(r, 1, None), (3, 2));
+        assert_eq!(vote_counts(r, 1, Some(Vote::Like)), (4, 2));
         assert_eq!(next_vote(Some(Vote::Like), Vote::Like), None);
         assert_eq!(next_vote(Some(Vote::Like), Vote::Dislike), Some(Vote::Dislike));
-        let r = Review { author: 1, days_ago: 0, text: String::new(), likes: vec![2, 3], dislikes: vec![] };
-        assert_eq!(vote_counts(&r, Some(Vote::Like)), (3, 0));
-        assert_eq!(vote_counts(&r, Some(Vote::Dislike)), (2, 1));
     }
 
     #[test]
-    fn forms_need_non_blank_fields() {
-        assert!(!can_sign_in(" ", "x"));
-        assert!(!can_sign_in("a", "  "));
-        assert!(can_sign_in("a", "b"));
-        assert!(!can_register("a", "nope", "b"));
-        assert!(can_register("a", "a@b.c", "b"));
-    }
-
-    #[test]
-    fn labels() {
-        assert_eq!(duration_label(45), "45 min");
-        assert_eq!(duration_label(120), "2 h");
-        assert_eq!(duration_label(200), "3 h 20 min");
-        assert_eq!(clock(65), "1:05");
-        assert_eq!(initials("Mara  Okafor"), "MO");
+    fn small_rules() {
+        assert!(!can_login("a", " "));
+        assert!(can_login("a", "b"));
+        assert!(!can_save_cookbook(" ", &[1]));
+        assert!(!can_save_cookbook("x", &[]));
+        assert_eq!(digits_only("+1 (514) 555"), "1514555");
     }
 }

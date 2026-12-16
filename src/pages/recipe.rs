@@ -1,321 +1,334 @@
-//! A recipe: time, difficulty, calories, author; tabs Ingredients, Steps, Reviews and
-//! Nutrition; favourite, share, review votes, and Start cooking.
+//! Uno's RecipeDetailsPage: the author, the picture with its facts card, and the Ingredients,
+//! Steps, Reviews and Nutrition tabs, with the Start Cooking! button.
 
-use crate::fonts;
-use crate::icons::{icon, icon_filled, Icon};
-use crate::model::{duration_label, vote_counts, Nutrition, Recipe, Vote};
-use crate::pages::scroll;
-use crate::store::{use_store, Route, Sheet, Store};
-use crate::theme::{alpha, hex};
-use crate::ui::{self, Kind};
-use ferroui_base::input::platform::ClipboardExtensions;
+use crate::icons::{glyph, icon, Icon};
+use crate::model::{vote_counts, Recipe, Vote, NUTRITION};
+use crate::store::{use_store, Route, Store};
+use crate::theme::Palette;
+use crate::ui::{self, NavStart, Type};
 use ferroui_base::layout::{HorizontalAlignment, Orientation, VerticalAlignment};
-use ferroui_base::media::{FontWeight, TextWrapping};
-use ferroui_base::threading::Dispatcher;
-use ferroui_controls::TopLevel;
+use ferroui_base::media::{FontFamily, TextAlignment};
+use ferroui_base::CornerRadius;
+use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Part {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DetailTab {
     Ingredients,
     Steps,
     Reviews,
     Nutrition,
 }
 
-/// The text Share copies.
-pub fn share_text(store: Store, recipe: &Recipe) -> String {
-    let mut text = format!(
-        "{} by {} ({}, serves {})\n\n",
-        recipe.name,
-        store.catalogue.user(recipe.author).name,
-        duration_label(recipe.minutes),
-        recipe.serves
-    );
-    for i in &recipe.ingredients {
-        text.push_str(&format!("- {} {}\n", i.quantity, i.name));
-    }
-    text.push('\n');
-    for (n, s) in recipe.steps.iter().enumerate() {
-        text.push_str(&format!("{}. {}: {}\n", n + 1, s.title, s.description));
-    }
-    text.push_str("\nShared from Ladle");
-    text
-}
-
-fn stat(store: Store, glyph: Icon, value: String, caption: &str) -> Element {
-    let pal = store.pal();
-    let caption = caption.to_string();
-    rsx! {
-        StackPanel { spacing: 4.0, horizontal_alignment: HorizontalAlignment::Center,
-            Border { horizontal_alignment: HorizontalAlignment::Center, {icon(glyph, 22.0, pal.primary)} }
-            TextBlock { text: value, font_family: fonts::heading(), font_weight: FontWeight::Bold, font_size: 16.0, foreground: pal.text,
-                horizontal_alignment: HorizontalAlignment::Center }
-            TextBlock { text: caption, font_family: fonts::body(), font_size: 12.0, foreground: pal.muted, horizontal_alignment: HorizontalAlignment::Center }
+/// The three facts: time, level, calories. A row under the picture when narrow; a column on it
+/// when wide.
+fn facts(pal: Palette, r: &Recipe, wide: bool) -> Element {
+    let fact = |i: Icon, t: String| -> Element {
+        rsx! {
+            StackPanel { spacing: 4.0, vertical_alignment: VerticalAlignment::Center, horizontal_alignment: HorizontalAlignment::Center,
+                {icon(i, pal.on_surface)}
+                {ui::text(t, Type::BodySmall, pal.on_surface_medium()).text_alignment(TextAlignment::Center).horizontal_alignment(HorizontalAlignment::Center)}
+            }
+        }
+    };
+    let items = ui::keyed(vec![
+        fact(Icon::Timer, r.cook_time()),
+        fact(Icon::StarOutline, r.difficulty.label().to_string()),
+        fact(Icon::Fire, r.calories.clone()),
+    ]);
+    if wide {
+        rsx! {
+            Border { name: "Facts", background: pal.surface, corner_radius: 4.0, width: 98.0, height: 317.0, margin: (14.0, 14.0, 0.0, 0.0),
+                horizontal_alignment: HorizontalAlignment::Left, vertical_alignment: VerticalAlignment::Top,
+                UniformGrid { rows: 3, {items} }
+            }
+        }
+    } else {
+        rsx! {
+            Border { name: "Facts", background: pal.surface, corner_radius: 4.0, width: 358.0, height: 74.0, margin: (16.0, 263.0, 16.0, 0.0),
+                horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Top,
+                UniformGrid { columns: 3, {items} }
+            }
         }
     }
 }
 
-fn ingredients(store: Store, recipe: &Recipe) -> Element {
-    let pal = store.pal();
-    let rows: Vec<Element> = recipe
+fn ingredients(pal: Palette, r: &Recipe, wide: bool) -> Element {
+    let rows: Vec<Element> = r
         .ingredients
         .iter()
-        .enumerate()
-        .map(|(i, ing)| {
-            let dot = hex(&recipe.colors[i % 2]);
+        .map(|i| {
             rsx! {
-                Grid { column_definitions: [auto(), star(1.0), auto()], min_height: 48.0,
-                    Border { width: 36.0, height: 36.0, corner_radius: 18.0, background: alpha(dot, 50), vertical_alignment: VerticalAlignment::Center,
-                        TextBlock { text: ing.name.chars().next().unwrap_or(' ').to_string(), font_family: fonts::heading(), font_weight: FontWeight::Bold,
-                            foreground: pal.text, horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Center }
+                Border { height: 60.0, background: pal.surface, corner_radius: 4.0, padding: (8.0, 0.0, 16.0, 0.0),
+                    Grid { column_definitions: [star(1.0), auto()],
+                        {ui::text(i.name.clone(), Type::TitleMedium, pal.on_surface).margin(16.0).vertical_alignment(VerticalAlignment::Center)}
+                        Border { Grid.column: 1, background: pal.background, padding: 8.0, corner_radius: 4.0, vertical_alignment: VerticalAlignment::Center,
+                            {ui::line(i.quantity.clone(), Type::BodySmall, pal.on_secondary_container)}
+                        }
                     }
-                    Border { Grid.column: 1, margin: (14.0, 0.0), {ui::label(ing.name.clone(), 15.0, pal.text, FontWeight::Medium)} }
-                    Border { Grid.column: 2, {ui::label(ing.quantity.clone(), 14.0, pal.muted, FontWeight::Normal)} }
                 }
             }
         })
         .collect();
-    let rows = crate::ui::keyed(rows);
-    rsx! { StackPanel { name: "Ingredients", spacing: 4.0,
-        {ui::label(format!("For {} {}", recipe.serves, if recipe.serves == 1 { "person" } else { "people" }), 13.0, pal.muted, FontWeight::SemiBold)}
-        {rows} } }
+    let rows = ui::keyed(rows);
+    rsx! {
+        StackPanel { spacing: if wide { 16.0 } else { 8.0 }, margin: if wide { (40.0, 40.0, 40.0, 40.0) } else { (16.0, 24.0, 16.0, 16.0) },
+            {ui::text(format!("{} items", r.ingredients.len()), Type::BodyLarge, pal.on_surface)}
+            StackPanel { spacing: 2.0, {rows} }
+        }
+    }
 }
 
-fn steps(store: Store, recipe: &Recipe) -> Element {
-    let pal = store.pal();
-    let rows: Vec<Element> = recipe
+fn steps(pal: Palette, r: &Recipe, wide: bool) -> Element {
+    let rows: Vec<Element> = r
         .steps
         .iter()
-        .enumerate()
-        .map(|(i, s)| {
+        .map(|s| {
             rsx! {
-                Grid { column_definitions: [auto(), star(1.0)], margin: (0.0, 6.0),
-                    Border { width: 32.0, height: 32.0, corner_radius: 16.0, background: pal.primary, vertical_alignment: VerticalAlignment::Top,
-                        TextBlock { text: (i + 1).to_string(), font_family: fonts::heading(), font_weight: FontWeight::Bold, foreground: pal.on_primary,
-                            horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Center }
-                    }
-                    StackPanel { Grid.column: 1, margin: (14.0, 2.0, 0.0, 0.0), spacing: 4.0,
-                        Grid { column_definitions: [star(1.0), auto()],
-                            {ui::label(s.title.clone(), 16.0, pal.text, FontWeight::Bold)}
-                            Border { Grid.column: 1, {ui::label(duration_label(s.minutes), 13.0, pal.muted, FontWeight::Medium)} }
-                        }
-                        {ui::body(s.description.clone(), 15.0, pal.muted)}
+                Border { background: pal.surface, corner_radius: 4.0,
+                    StackPanel { spacing: 8.0, margin: 16.0,
+                        {ui::text(s.name.clone(), Type::TitleSmall, pal.on_surface)}
+                        {ui::text(s.description.clone(), Type::BodyMedium, pal.on_surface_medium())}
                     }
                 }
             }
         })
         .collect();
-    let rows = crate::ui::keyed(rows);
-    rsx! { StackPanel { name: "Steps", spacing: 6.0, {rows} } }
+    let rows = ui::keyed(rows);
+    rsx! {
+        StackPanel { spacing: if wide { 16.0 } else { 8.0 }, margin: if wide { 40.0 } else { 16.0 },
+            {ui::text(format!("{} steps", r.steps.len()), Type::BodyLarge, pal.on_surface)}
+            StackPanel { spacing: 2.0, {rows} }
+        }
+    }
 }
 
-fn vote_button(store: Store, recipe: u32, review: usize, kind: Vote, count: usize, mine: bool) -> Element {
+fn thumb(store: Store, recipe: u32, index: usize, kind: Vote, count: usize, on: bool) -> Element {
     let pal = store.pal();
-    let (glyph, name) = match kind {
-        Vote::Like => (Icon::ThumbUp, "Like"),
-        Vote::Dislike => (Icon::ThumbDown, "Dislike"),
+    let glyph_icon = match (kind, on) {
+        (Vote::Like, false) => Icon::ThumbUpOff,
+        (Vote::Like, true) => Icon::ThumbUp,
+        (Vote::Dislike, false) => Icon::ThumbDownOff,
+        (Vote::Dislike, true) => Icon::ThumbDown,
     };
-    let fg = if mine { pal.on_primary } else { pal.muted };
+    let name = match kind {
+        Vote::Like => format!("Like{index}"),
+        Vote::Dislike => format!("Dislike{index}"),
+    };
+    let body = rsx! {
+        StackPanel { orientation: Orientation::Horizontal, spacing: if store.wide() { 8.0 } else { 5.0 },
+            {icon(glyph_icon, pal.primary)}
+            {ui::line(count.to_string(), Type::LabelLarge, pal.primary).vertical_alignment(VerticalAlignment::Center)}
+        }
+    };
     button()
-        .name(format!("{name}{review}"))
-        .content(rsx! { StackPanel { orientation: Orientation::Horizontal, spacing: 6.0,
-            {icon(glyph, 16.0, fg)} {ui::label(count.to_string(), 13.0, fg, FontWeight::SemiBold)} } })
-        .background(if mine { pal.primary } else { pal.sunken })
-        .corner_radius(14.0)
-        .padding((10.0, 5.0))
-        .automation_properties_name(format!("{name}, {count}"))
-        .on_click(move |_| store.vote(recipe, review, kind))
+        .name(name.clone())
+        .automation_properties_name(name)
+        .content(body)
+        .corner_radius(20.0)
+        .padding((12.0, 8.0))
+        .background(if on { pal.secondary_container } else { pal.transparent() })
+        .on_click(move |_| store.vote(recipe, index, kind))
         .into()
 }
 
-fn reviews(store: Store, recipe: &Recipe) -> Element {
+fn reviews(store: Store, r: &Recipe, wide: bool) -> Element {
     let pal = store.pal();
-    if recipe.reviews.is_empty() {
-        return ui::empty_state(pal, Icon::ThumbUp, "No reviews yet", "Cook it and be the first to say how it went.");
+    if r.reviews.is_empty() {
+        return rsx! {
+            StackPanel { spacing: 24.0, margin: if wide { (40.0, 40.0, 40.0, 40.0) } else { (16.0, 24.0, 16.0, 24.0) },
+                {ui::illustration(store, "empty_recipe", 72.0, 72.0)}
+                {ui::centered("No Reviews Yet", Type::TitleLarge, pal.on_surface)}
+            }
+        };
     }
-    let rows: Vec<Element> = recipe
+    let me = store.catalogue.current_user;
+    let rows: Vec<Element> = r
         .reviews
         .iter()
         .enumerate()
-        .map(|(i, r)| {
-            let mine = store.vote_of(recipe.id, i);
-            let (likes, dislikes) = vote_counts(r, mine);
-            let author = store.catalogue.user(r.author);
-            let when = match r.days_ago {
-                0 => "today".to_string(),
-                1 => "yesterday".to_string(),
-                d => format!("{d} days ago"),
-            };
-            let author_id = author.id;
-            ui::card(pal, rsx! {
-                StackPanel { margin: 16.0, spacing: 10.0,
-                    Grid { column_definitions: [auto(), star(1.0)],
-                        {button().content(ui::avatar(&author.name, 36.0)).corner_radius(18.0).automation_properties_name(author.name.clone())
-                            .on_click(move |_| store.open(Sheet::Profile(author_id)))}
-                        StackPanel { Grid.column: 1, margin: (10.0, 0.0), vertical_alignment: VerticalAlignment::Center,
-                            {ui::label(author.name.clone(), 14.0, pal.text, FontWeight::Bold)}
-                            {ui::label(when, 12.0, pal.muted, FontWeight::Normal)}
+        .map(|(i, rev)| {
+            let mine = store.vote_of(r.id, i);
+            let (likes, dislikes) = vote_counts(rev, me, mine);
+            rsx! {
+                Border { background: pal.surface, corner_radius: 4.0, padding: 16.0,
+                    Grid { column_definitions: [auto(), star(1.0)], column_spacing: 16.0,
+                        Border { vertical_alignment: VerticalAlignment::Top, {ui::person_picture(&rev.image, 60.0)} }
+                        StackPanel { Grid.column: 1, spacing: 8.0, vertical_alignment: VerticalAlignment::Center,
+                            {ui::text(rev.text.clone(), Type::BodyMedium, pal.on_surface)}
+                            {ui::text(rev.name.clone(), Type::BodyMedium, pal.on_surface_medium())}
+                            StackPanel { orientation: Orientation::Horizontal, spacing: if wide { 24.0 } else { 8.0 },
+                                margin: if wide { (0.0, 16.0, 0.0, 0.0) } else { (0.0, 16.0, 0.0, 16.0) },
+                                {thumb(store, r.id, i, Vote::Like, likes, mine == Some(Vote::Like))}
+                                {thumb(store, r.id, i, Vote::Dislike, dislikes, mine == Some(Vote::Dislike))}
+                            }
                         }
                     }
-                    {ui::body(r.text.clone(), 15.0, pal.text)}
-                    StackPanel { orientation: Orientation::Horizontal, spacing: 8.0,
-                        {vote_button(store, recipe.id, i, Vote::Like, likes, mine == Some(Vote::Like))}
-                        {vote_button(store, recipe.id, i, Vote::Dislike, dislikes, mine == Some(Vote::Dislike))}
-                    }
-                }
-            })
-            .into()
-        })
-        .collect();
-    let rows = crate::ui::keyed(rows);
-    rsx! { StackPanel { name: "Reviews", spacing: 12.0, {rows} } }
-}
-
-/// The nutrition chart: one bar per nutrient against a daily reference.
-pub fn nutrition(store: Store, recipe: &Recipe) -> Element {
-    let pal = store.pal();
-    let n = recipe.nutrition;
-    let shares = n.shares();
-    let colors = [pal.primary, pal.accent, pal.beet];
-    let rows: Vec<Element> = [("Protein", n.protein, Nutrition::DAILY.protein), ("Carbs", n.carbs, Nutrition::DAILY.carbs), ("Fat", n.fat, Nutrition::DAILY.fat)]
-        .into_iter()
-        .enumerate()
-        .map(|(i, (name, grams, daily))| {
-            let share = shares[i];
-            rsx! {
-                StackPanel { spacing: 8.0,
-                    Grid { column_definitions: [star(1.0), auto()],
-                        {ui::label(name, 15.0, pal.text, FontWeight::Bold)}
-                        Border { Grid.column: 1, {ui::label(format!("{grams:.0} g of {daily:.0} g  ·  {:.0}%", share * 100.0), 13.0, pal.muted, FontWeight::Medium)} }
-                    }
-                    Grid { height: 14.0,
-                        column_definitions: [star(share.max(0.001)), star((1.0 - share).max(0.001))],
-                        Border { Grid.column_span: 2, corner_radius: 7.0, background: pal.sunken }
-                        Border { corner_radius: 7.0, background: colors[i] }
-                    }
                 }
             }
         })
         .collect();
-    let rows = crate::ui::keyed(rows);
+    let rows = ui::keyed(rows);
     rsx! {
-        StackPanel { name: "Nutrition", spacing: 18.0,
-            Grid { column_definitions: [auto(), star(1.0)],
-                Border { width: 92.0, height: 92.0, corner_radius: 46.0, border_thickness: 8.0, border_brush: pal.accent,
-                    StackPanel { vertical_alignment: VerticalAlignment::Center,
-                        TextBlock { text: recipe.calories.to_string(), font_family: fonts::heading(), font_weight: FontWeight::ExtraBold, font_size: 22.0,
-                            foreground: pal.text, horizontal_alignment: HorizontalAlignment::Center }
-                        TextBlock { text: "kcal", font_family: fonts::body(), font_size: 12.0, foreground: pal.muted, horizontal_alignment: HorizontalAlignment::Center }
-                    }
-                }
-                Border { Grid.column: 1, margin: (16.0, 0.0, 0.0, 0.0), vertical_alignment: VerticalAlignment::Center,
-                    {ui::body("Per serving. Bars show the share of a typical daily amount for an adult.", 14.0, pal.muted)} }
-            }
-            {rows}
+        StackPanel { spacing: if wide { 16.0 } else { 8.0 }, margin: if wide { (40.0, 40.0, 40.0, 40.0) } else { (16.0, 24.0, 16.0, 24.0) },
+            {ui::text(format!("{} comments", r.reviews.len()), Type::BodyLarge, pal.on_surface)}
+            StackPanel { spacing: 2.0, {rows} }
         }
     }
 }
 
-fn copy_to_clipboard(source: Option<ferroui_base::Ref<ferroui_base::FerroObject>>, text: String) -> bool {
-    let visual = source.and_then(|s| s.cast::<ferroui_base::Visual>());
-    let Some(top) = TopLevel::get_top_level(visual.as_deref()) else { return false };
-    let Some(clipboard) = top.clipboard() else { return false };
-    // The task runs on the dispatcher; its handle does not need to be kept.
-    let _ = Dispatcher::ui_thread().spawn_local_with_priority(
-        async move {
-            let _ = clipboard.set_text_async(Some(&text)).await;
-        },
-        ferroui_base::threading::DispatcherPriority::DEFAULT,
-    );
-    true
+/// An arc of the donut from `a0` to `a1` degrees (clockwise from the top), as a filled ring
+/// segment centred on (cx, cy).
+fn ring_segment(cx: f64, cy: f64, outer: f64, inner: f64, a0: f64, a1: f64) -> String {
+    let p = |r: f64, a: f64| {
+        let t = (a - 90.0).to_radians();
+        (cx + r * t.cos(), cy + r * t.sin())
+    };
+    let (x0, y0) = p(outer, a0);
+    let (x1, y1) = p(outer, a1);
+    let (x2, y2) = p(inner, a1);
+    let (x3, y3) = p(inner, a0);
+    let large = if a1 - a0 > 180.0 { 1 } else { 0 };
+    format!(
+        "M{x0:.2},{y0:.2} A{outer},{outer} 0 {large} 1 {x1:.2},{y1:.2} L{x2:.2},{y2:.2} A{inner},{inner} 0 {large} 0 {x3:.2},{y3:.2} Z"
+    )
+}
+
+/// Uno's ChartControl: a donut in three equal parts with the calories inside, then a bar per
+/// nutrient against its daily amount.
+fn nutrition(pal: Palette, r: &Recipe, wide: bool, width: f64) -> Element {
+    let n = NUTRITION;
+    // LiveCharts draws the series clockwise from the top: carbs, fat, protein.
+    let parts = [(pal.carbs, 0.0, 120.0), (pal.fat, 120.0, 240.0), (pal.protein, 240.0, 360.0)];
+    let arcs: Vec<Element> = parts
+        .iter()
+        .map(|&(color, a0, a1)| path().data(Some(ui::geometry(&ring_segment(75.0, 75.0, 75.0, 63.0, a0, a1)))).fill(color).into())
+        .collect();
+    let arcs = ui::keyed(arcs);
+    let canvas = rsx! { Canvas { width: 150.0, height: 150.0, {arcs} } };
+    let donut = viewbox()
+        .set(ferroui_controls::Viewbox::child_property(), canvas)
+        .stretch(ferroui_base::media::Stretch::Uniform)
+        .height(140.0)
+        .horizontal_alignment(HorizontalAlignment::Center);
+    let mono = FontFamily::parse("monospace").expect("font family");
+    let bars: Vec<Element> = [
+        (pal.protein, format!("Protein {}/{}g", n.protein, n.protein_base), n.protein / n.protein_base),
+        (pal.carbs, format!("Carbs {}/{}g", n.carbs, n.carbs_base), n.carbs / n.carbs_base),
+        (pal.fat, format!("Fat {}/{}g", n.fat, n.fat_base), n.fat / n.fat_base),
+    ]
+    .into_iter()
+    .map(|(color, label, share)| {
+        let track = (width - if wide { 128.0 } else { 64.0 }).max(80.0);
+        rsx! {
+            Grid { height: 26.0,
+                Border { background: pal.track }
+                Border { background: color, width: track * share, horizontal_alignment: HorizontalAlignment::Left }
+                TextBlock { text: label, font_family: mono.clone(), font_size: 14.0, foreground: pal.on_surface, vertical_alignment: VerticalAlignment::Center,
+                    margin: (track * share + 6.0, 0.0, 0.0, 0.0) }
+            }
+        }
+    })
+    .collect();
+    let bars = ui::keyed(bars);
+    rsx! {
+        Border { margin: if wide { 40.0 } else { 16.0 }, padding: if wide { 24.0 } else { 16.0 }, background: pal.surface, corner_radius: 24.0,
+            StackPanel { spacing: if wide { 24.0 } else { 5.0 },
+                {ui::text("Intake per serving", Type::TitleLarge, pal.on_background).text_alignment(TextAlignment::Center).horizontal_alignment(HorizontalAlignment::Center)}
+                Grid { height: 140.0, margin: (0.0, 8.0, 0.0, 0.0),
+                    {donut}
+                    StackPanel { horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Center,
+                        TextBlock { text: r.calories_amount(), font_family: ui::roboto(), font_size: 22.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
+                        TextBlock { text: "Calories", font_family: ui::roboto(), font_size: 14.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
+                    }
+                }
+                StackPanel { spacing: 24.0, margin: (0.0, 16.0, 0.0, 8.0), height: 120.0, {bars} }
+            }
+        }
+    }
 }
 
 #[component(rerender)]
 pub fn RecipePage(id: u32) -> Element {
     let store = use_store();
     let pal = store.pal();
-    let part = use_signal(|| Part::Ingredients);
-    let recipe = store.catalogue.recipe(id);
+    let wide = store.wide();
+    let tab = use_signal(|| DetailTab::Ingredients);
+    let current = tab.get();
+    let r = store.catalogue.recipe(id);
+    let author = store.catalogue.user(r.author);
     let fav = store.is_favourite(id);
-    let narrow = store.narrow();
-    let author = store.catalogue.user(recipe.author);
-    let author_id = author.id;
-    let category = store.catalogue.category(recipe.category).name.clone();
-    let share = share_text(store, recipe);
-    let current = part.get();
-    let parts = [
-        (Part::Ingredients, "Ingredients".to_string()),
-        (Part::Steps, "Steps".to_string()),
-        (Part::Reviews, format!("Reviews ({})", recipe.reviews.len())),
-        (Part::Nutrition, "Nutrition".to_string()),
+    let _ = store.votes.get();
+    let commands = vec![
+        // Uno opens the system's share sheet; a desktop window has none, so Share does nothing.
+        ui::command(store, Icon::Share, "Share", || {}),
+        ui::icon_button(icon(if fav { Icon::HeartFilled } else { Icon::Heart }, pal.on_surface_inverse), "Favorite", move || store.toggle_favourite(id)).into(),
     ];
-    let detail = match current {
-        Part::Ingredients => ingredients(store, recipe),
-        Part::Steps => steps(store, recipe),
-        Part::Reviews => reviews(store, recipe),
-        Part::Nutrition => nutrition(store, recipe),
+    let content_width = if wide { (store.width.get() - 120.0) / 2.0 } else { store.width.get() };
+    let body = match current {
+        DetailTab::Ingredients => ingredients(pal, r, wide),
+        DetailTab::Steps => steps(pal, r, wide),
+        DetailTab::Reviews => reviews(store, r, wide),
+        DetailTab::Nutrition => nutrition(pal, r, wide, content_width),
     };
-    let picture = rsx! {
-        Grid { height: if narrow { 260.0 } else { 420.0 },
-            {ui::dish(recipe, if narrow { 0.0 } else { 28.0 })}
-            Grid { column_definitions: [auto(), star(1.0), auto(), auto()], margin: 14.0, vertical_alignment: VerticalAlignment::Top,
-                {ui::disc_button(pal, Icon::Back, "Back", None, move || store.back())}
-                StackPanel { Grid.column: 2, orientation: Orientation::Horizontal, spacing: 8.0,
-                    {button().name("Share").content(icon(Icon::Share, 20.0, pal.text)).width(40.0).height(40.0).corner_radius(20.0)
-                        .background(alpha(pal.surface, 230)).automation_properties_name("Share").tool_tip_tip("Copy recipe")
-                        .on_click(move |e| {
-                            if copy_to_clipboard(e.source(), share.clone()) {
-                                store.toast.set(Some("Recipe copied to the clipboard".into()));
-                            }
-                        })}
-                    {button().name("Favourite").content(icon_filled(Icon::Heart, 20.0, if fav { pal.beet } else { pal.text }, if fav { Some(pal.beet) } else { None }))
-                        .width(40.0).height(40.0).corner_radius(20.0).background(alpha(pal.surface, 230))
-                        .automation_properties_name(if fav { "Remove from favourites" } else { "Add to favourites" })
-                        .on_click(move |_| store.toggle_favourite(id))}
-                }
-            }
+    let body = rsx! { Border { key: format!("{current:?}"), {body} } };
+    let tabs = ui::top_tabs(
+        pal,
+        &[
+            (DetailTab::Ingredients, "Ingredients"),
+            (DetailTab::Steps, "Steps"),
+            (DetailTab::Reviews, "Reviews"),
+            (DetailTab::Nutrition, "Nutrition"),
+        ],
+        current,
+        move |t| tab.set(t),
+    );
+    let by = rsx! {
+        StackPanel { orientation: Orientation::Horizontal, spacing: 8.0, margin: 16.0,
+            {ui::person_picture(&author.image, 32.0)}
+            {ui::text(format!("By {}", author.name), Type::BodySmall, pal.on_background_medium()).vertical_alignment(VerticalAlignment::Center)}
         }
     };
-    let info = rsx! {
-        StackPanel { spacing: 16.0,
-            StackPanel { spacing: 6.0,
-                {ui::label(category.to_uppercase(), 12.0, pal.primary, FontWeight::Bold)}
-                TextBlock { name: "RecipeName", text: recipe.name.clone(), font_family: fonts::heading(), font_weight: FontWeight::ExtraBold,
-                    font_size: if narrow { 28.0 } else { 34.0 }, foreground: pal.text, text_wrapping: TextWrapping::Wrap }
-                {button().name("Author").content(rsx! { StackPanel { orientation: Orientation::Horizontal, spacing: 8.0,
-                        {ui::avatar(&author.name, 28.0)} {ui::label(format!("by {}", author.name), 14.0, pal.muted, FontWeight::SemiBold)} } })
-                    .horizontal_alignment(HorizontalAlignment::Left).padding((0.0, 4.0)).corner_radius(14.0)
-                    .automation_properties_name(format!("Recipe by {}", author.name))
-                    .on_click(move |_| store.open(Sheet::Profile(author_id)))}
-            }
-            Border { background: pal.surface, corner_radius: 18.0, padding: (8.0, 14.0), border_brush: pal.border, border_thickness: 1.0,
-                UniformGrid { columns: 4,
-                    {stat(store, Icon::Clock, duration_label(recipe.minutes), "Time")}
-                    {stat(store, Icon::Level, recipe.difficulty.label().to_string(), "Skill")}
-                    {stat(store, Icon::Flame, recipe.calories.to_string(), "kcal")}
-                    {stat(store, Icon::Person, recipe.serves.to_string(), "Serves")}
-                }
-            }
-            {ui::tab_bar(pal, &parts, current, move |p| part.set(p))}
-            {detail}
-        }
-    };
-    let start = ui::button_el(pal, Kind::Primary, "Start cooking", Some(Icon::Play), true, move || store.go(Route::Cooking(id)))
-        .name("StartCooking")
-        .horizontal_alignment(HorizontalAlignment::Stretch);
-    if narrow {
+    let fab = ui::fab(pal, "Start Cooking!", "StartCooking", glyph(Icon::Carrot, 18.0, pal.on_primary), move || store.go(Route::Cooking(id)));
+    let page = if wide {
         rsx! {
-            Grid { row_definitions: [star(1.0), auto()],
-                {scroll(rsx! { StackPanel { {picture} Border { margin: (16.0, 16.0, 16.0, 24.0), {info} } } })}
-                Border { Grid.row: 1, background: pal.surface, border_brush: pal.border, border_thickness: (0.0, 1.0, 0.0, 0.0), padding: 12.0, {start} }
+            Grid { row_definitions: [auto(), star(1.0)],
+                {by}
+                Grid { Grid.row: 1, column_definitions: [star(1.0), star(1.0)],
+                    Grid {
+                        {ui::recipe_picture(r, CornerRadius::uniform(0.0))}
+                        {facts(pal, r, true)}
+                    }
+                    Grid { Grid.column: 1, row_definitions: [auto(), star(1.0)], background: pal.background,
+                        Border { margin: (40.0, 0.0), {tabs} }
+                        ScrollViewer { Grid.row: 1, horizontal_scroll_bar_visibility: ScrollBarVisibility::Disabled,
+                            Border { padding: (0.0, 0.0, 0.0, 92.0), {body} }
+                        }
+                    }
+                }
             }
         }
     } else {
         rsx! {
-            Grid { column_definitions: [star(1.0), star(1.1)], max_width: 1200.0,
-                StackPanel { margin: (28.0, 28.0, 14.0, 28.0), spacing: 16.0, {picture} {start} }
-                Border { Grid.column: 1, {scroll(rsx! { Border { margin: (14.0, 28.0, 28.0, 28.0), {info} } })} }
+            ScrollViewer { horizontal_scroll_bar_visibility: ScrollBarVisibility::Disabled,
+                StackPanel { margin: (0.0, 0.0, 0.0, 92.0),
+                    {by}
+                    Grid { margin: (0.0, 0.0, 0.0, 8.0),
+                        Border { height: 300.0, vertical_alignment: VerticalAlignment::Top, {ui::recipe_picture(r, CornerRadius::uniform(0.0))} }
+                        {facts(pal, r, false)}
+                    }
+                    Border { margin: (0.0, 16.0, 0.0, 0.0), {tabs} }
+                    {body}
+                }
+            }
+        }
+    };
+    rsx! {
+        Grid { name: "RecipePage", row_definitions: [auto(), star(1.0)],
+            {ui::nav_bar(store, NavStart::Back(r.name.clone()), commands)}
+            Grid { Grid.row: 1,
+                {page}
+                {fab}
             }
         }
     }

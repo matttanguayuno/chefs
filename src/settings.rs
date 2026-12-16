@@ -1,5 +1,5 @@
-//! What survives a restart: theme, the notifications switch and the search history, as JSON
-//! in the user's configuration folder (`LADLE_CONFIG_DIR` overrides it, for tests and shots).
+//! What survives a restart: the theme and the notifications switch, as JSON in the user's
+//! configuration folder (`CHEFS_CONFIG_DIR` overrides it, for tests and shots).
 
 use crate::theme::ThemeChoice;
 use serde::{Deserialize, Serialize};
@@ -10,28 +10,28 @@ use std::path::PathBuf;
 pub struct Settings {
     pub theme: ThemeChoice,
     pub notifications: bool,
-    pub history: Vec<String>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { theme: ThemeChoice::System, notifications: true, history: Vec::new() }
+        // As in Uno: the switch is off until the user turns it on.
+        Settings { theme: ThemeChoice::System, notifications: false }
     }
 }
 
 fn file() -> Option<PathBuf> {
-    let dir = match std::env::var_os("LADLE_CONFIG_DIR") {
+    let dir = match std::env::var_os("CHEFS_CONFIG_DIR") {
         Some(dir) => PathBuf::from(dir),
         None => match std::env::var_os("XDG_CONFIG_HOME") {
-            Some(dir) => PathBuf::from(dir).join("ladle"),
+            Some(dir) => PathBuf::from(dir).join("chefs"),
             None => {
                 let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))?;
                 if cfg!(target_os = "macos") {
-                    PathBuf::from(home).join("Library/Application Support/Ladle")
+                    PathBuf::from(home).join("Library/Application Support/Chefs")
                 } else if cfg!(windows) {
-                    PathBuf::from(std::env::var_os("APPDATA").unwrap_or(home)).join("Ladle")
+                    PathBuf::from(std::env::var_os("APPDATA").unwrap_or(home)).join("Chefs")
                 } else {
-                    PathBuf::from(home).join(".config/ladle")
+                    PathBuf::from(home).join(".config/chefs")
                 }
             }
         },
@@ -66,13 +66,12 @@ mod tests {
     fn missing_fields_take_defaults() {
         let s: Settings = serde_json::from_str(r#"{"theme":"Dark"}"#).unwrap();
         assert_eq!(s.theme, ThemeChoice::Dark);
-        assert!(s.notifications);
-        assert!(s.history.is_empty());
+        assert!(!s.notifications);
     }
 
     #[test]
     fn round_trip() {
-        let s = Settings { theme: ThemeChoice::Light, notifications: false, history: vec!["soup".into()] };
+        let s = Settings { theme: ThemeChoice::Light, notifications: true };
         let t = serde_json::to_string(&s).unwrap();
         assert_eq!(serde_json::from_str::<Settings>(&t).unwrap(), s);
     }

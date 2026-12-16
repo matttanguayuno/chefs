@@ -1,6 +1,6 @@
 [package]
-name = "ladle"
-description = "Ladle: a cross-platform recipe application written with FerroUI"
+name = "chefs"
+description = "Chefs: the Uno Platform Chefs app, rebuilt with FerroUI"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.89"
@@ -13,7 +13,7 @@ publish = false
 ferroui-base = "=0.6.0"
 ferroui-controls = "=0.6.0"
 ferroui-view = { version = "=0.6.0", features = ["desktop"] }
-ferroui-themes-fluent = "=0.6.0"
+ferroui-themes-material = "=0.6.0"
 ferroui-desktop = "=0.6.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

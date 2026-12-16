@@ -1,6 +1,6 @@
-//! Screenshots. With `LADLE_SHOTS=<dir>` the app walks through every scene at a narrow and a
+//! Screenshots. With `CHEFS_SHOTS=<dir>` the app walks through every scene at a narrow and a
 //! wide size, in light and dark, writes `<dir>/<scene>-<size>-<theme>.png` for each, and closes.
-//! `LADLE_SCENES=home,recipe` limits the scenes; `LADLE_SIZES=narrow` and `LADLE_THEMES=dark`
+//! `CHEFS_SCENES=home,recipe` limits the scenes; `CHEFS_SIZES=narrow` and `CHEFS_THEMES=dark`
 //! limit the rest.
 
 use crate::model::{Group, SearchFilter};
@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 
-const SHOTS: &str = "LADLE_SHOTS";
+const SHOTS: &str = "CHEFS_SHOTS";
 
 thread_local! {
     static STORE: RefCell<Option<Store>> = const { RefCell::new(None) };
@@ -69,25 +69,26 @@ fn scenes() -> Vec<(&'static str, Vec<Step>)> {
         ("03-login", vec![go(Route::Login)]),
         ("04-register", vec![go(Route::Login), Box::new(|s, _| s.go(Route::Register))]),
         ("05-home", vec![main_tab(Tab::Home)]),
-        ("06-search", vec![main_tab(Tab::Search), Box::new(|s, _| { s.history.set(vec!["soup".into(), "buns".into(), "rice".into()]); s.term.set(String::new()); s.filter.set(SearchFilter::default()); })]),
-        ("07-search-results", vec![main_tab(Tab::Search), Box::new(|s, _| { s.term.set("soup".into()); s.filter.set(SearchFilter { time: Some(crate::model::TimeLimit::Under60), ..Default::default() }); })]),
-        ("08-search-empty", vec![main_tab(Tab::Search), Box::new(|s, _| { s.term.set("zzz".into()); s.filter.set(SearchFilter::default()); })]),
-        ("09-filters", vec![main_tab(Tab::Search), Box::new(|s, _| { s.term.set(String::new()); s.filter.set(SearchFilter { group: Some(Group::Trending), serves: Some(4), ..Default::default() }); s.open(Sheet::Filters); })]),
-        ("10-recipe", vec![main_tab(Tab::Home), Box::new(|s, _| s.go(Route::Recipe(11)))]),
-        ("11-recipe-reviews", vec![main_tab(Tab::Home), Box::new(|s, _| s.go(Route::Recipe(11))), click("TabReviews"), click("Like0")]),
-        ("12-recipe-nutrition", vec![main_tab(Tab::Home), Box::new(|s, _| s.go(Route::Recipe(11))), click("TabNutrition")]),
-        ("13-cooking", vec![main_tab(Tab::Home), Box::new(|s, _| { s.go(Route::Recipe(11)); s.go(Route::Cooking(11)); }), click("StepNext")]),
-        ("14-cooking-done", vec![main_tab(Tab::Home), Box::new(|s, _| { s.go(Route::Recipe(11)); s.go(Route::Cooking(11)); }), click("StepNext"), click("StepNext"), click("StepNext")]),
-        ("15-favorites", vec![main_tab(Tab::Favorites)]),
-        ("16-cookbooks", vec![main_tab(Tab::Favorites), click("TabMyCookbooks")]),
-        ("17-cookbook", vec![main_tab(Tab::Favorites), Box::new(|s, _| s.go(Route::Cookbook(1)))]),
-        ("18-cookbook-editor", vec![main_tab(Tab::Favorites), Box::new(|s, _| { s.go(Route::Cookbook(1)); s.open(Sheet::CookbookEditor(Some(1))); })]),
-        ("19-cookbook-error", vec![main_tab(Tab::Favorites), Box::new(|s, _| s.open(Sheet::CookbookEditor(None))), click("SaveCookbook")]),
-        ("20-notifications", vec![main_tab(Tab::Home), Box::new(|s, _| s.open(Sheet::Notifications))]),
-        ("21-profile", vec![main_tab(Tab::Home), Box::new(|s, _| s.open(Sheet::Profile(1)))]),
-        ("22-profile-other", vec![main_tab(Tab::Home), Box::new(|s, _| s.open(Sheet::Profile(2)))]),
-        ("23-settings", vec![main_tab(Tab::Home), Box::new(|s, _| s.open(Sheet::Settings))]),
-        ("24-map", vec![main_tab(Tab::Home), Box::new(|s, _| s.go(Route::Map)), click("Pin4")]),
+        ("06-search", vec![main_tab(Tab::Search), Box::new(|s, _| { s.term.set(String::new()); s.filter.set(SearchFilter::default()); })]),
+        ("07-search-filtered", vec![main_tab(Tab::Search), Box::new(|s, _| s.search_with(SearchFilter { group: Some(Group::Popular), ..Default::default() }))]),
+        ("08-search-empty", vec![main_tab(Tab::Search), Box::new(|s, _| { s.filter.set(SearchFilter::default()); s.term.set("zzz".into()); })]),
+        ("09-filters", vec![main_tab(Tab::Search), Box::new(|s, _| { s.term.set(String::new()); s.filter.set(SearchFilter { group: Some(Group::Trending), serves: Some(1), ..Default::default() }); s.open(Sheet::Filters); })]),
+        ("10-recipe", vec![main_tab(Tab::Home), Box::new(|s, _| s.go(Route::Recipe(1)))]),
+        ("11-recipe-steps", vec![main_tab(Tab::Home), Box::new(|s, _| s.go(Route::Recipe(1))), click("TabSteps")]),
+        ("12-recipe-reviews", vec![main_tab(Tab::Home), Box::new(|s, _| s.go(Route::Recipe(2))), click("TabReviews"), click("Like0")]),
+        ("13-recipe-nutrition", vec![main_tab(Tab::Home), Box::new(|s, _| s.go(Route::Recipe(1))), click("TabNutrition")]),
+        ("14-cooking", vec![main_tab(Tab::Home), Box::new(|s, _| { s.go(Route::Recipe(1)); s.go(Route::Cooking(1)); })]),
+        ("15-cooking-done", vec![main_tab(Tab::Home), Box::new(|s, _| { s.go(Route::Recipe(1)); s.go(Route::Cooking(1)); }), click("Next"), click("Next"), click("Next")]),
+        ("16-favorites", vec![main_tab(Tab::Favorites)]),
+        ("17-cookbooks", vec![main_tab(Tab::Favorites), click("TabMyCookbooks")]),
+        ("18-cookbook", vec![main_tab(Tab::Favorites), Box::new(|s, _| s.go(Route::Cookbook(1)))]),
+        ("19-cookbook-editor", vec![main_tab(Tab::Favorites), Box::new(|s, _| { s.go(Route::Cookbook(1)); s.go(Route::CookbookEditor(Some(1))); })]),
+        ("20-cookbook-error", vec![main_tab(Tab::Favorites), Box::new(|s, _| s.go(Route::CookbookEditor(None))), click("Createcookbook")]),
+        ("21-notifications", vec![main_tab(Tab::Home), Box::new(|s, _| s.open(Sheet::Notifications))]),
+        ("22-profile", vec![main_tab(Tab::Home), Box::new(|s, _| s.open(Sheet::Profile(1)))]),
+        ("23-profile-other", vec![main_tab(Tab::Home), Box::new(|s, _| s.open(Sheet::Profile(2)))]),
+        ("24-settings", vec![main_tab(Tab::Home), Box::new(|s, _| s.open(Sheet::Settings))]),
+        ("25-map", vec![main_tab(Tab::Home), Box::new(|s, _| s.go(Route::Map))]),
     ]
 }
 
@@ -98,19 +99,19 @@ fn wanted(var: &str, all: &[&'static str]) -> Vec<&'static str> {
     }
 }
 
-/// Starts the screenshot run when `LADLE_SHOTS` names a directory.
+/// Starts the screenshot run when `CHEFS_SHOTS` names a directory.
 pub fn capture_if_asked(window: &Ref<Window>) {
     let Some(dir) = std::env::var_os(SHOTS).map(PathBuf::from) else { return };
     let Some(store) = STORE.with(|s| *s.borrow()) else { return };
     let _ = std::fs::create_dir_all(&dir);
-    let sizes: Vec<(&str, f64, f64)> = wanted("LADLE_SIZES", &["narrow", "wide"])
+    let sizes: Vec<(&str, f64, f64)> = wanted("CHEFS_SIZES", &["narrow", "wide"])
         .into_iter()
         .map(|s| if s == "narrow" { (s, 400.0, 860.0) } else { (s, 1280.0, 820.0) })
         .collect();
-    let themes = wanted("LADLE_THEMES", &["light", "dark"]);
+    let themes = wanted("CHEFS_THEMES", &["light", "dark"]);
     let all = scenes();
     let names: Vec<&'static str> = all.iter().map(|(n, _)| *n).collect();
-    let picked = wanted("LADLE_SCENES", &names);
+    let picked = wanted("CHEFS_SCENES", &names);
     let scenes: Rc<Vec<(&'static str, Vec<Step>)>> = Rc::new(all.into_iter().filter(|(n, _)| picked.contains(n)).collect());
 
     // Every (size, theme, scene), and per job its steps then the picture.
@@ -126,7 +127,7 @@ pub fn capture_if_asked(window: &Ref<Window>) {
     let job = Rc::new(Cell::new(0usize));
     let phase = Rc::new(Cell::new(0usize));
     let window = window.clone();
-    let delay = std::env::var("LADLE_SHOTS_DELAY_MS").ok().and_then(|m| m.parse().ok()).unwrap_or(350);
+    let delay = std::env::var("CHEFS_SHOTS_DELAY_MS").ok().and_then(|m| m.parse().ok()).unwrap_or(350);
     DispatcherTimer::run(
         move || {
             let Some(&(size, w, h, theme, i)) = jobs.get(job.get()) else {
@@ -140,12 +141,9 @@ pub fn capture_if_asked(window: &Ref<Window>) {
                 window.set_height(h);
                 store.theme.set(if theme == "dark" { ThemeChoice::Dark } else { ThemeChoice::Light });
                 store.dialog.set(None);
-                store.toast.set(None);
                 store.sheet.set(None);
             } else if p <= steps.len() {
                 steps[p - 1](store, &window);
-            } else if p == steps.len() + 2 {
-                store.toast.set(None);
             } else if p >= steps.len() + 3 {
                 capture(&window, &dir.join(format!("{name}-{size}-{theme}.png")));
                 job.set(job.get() + 1);

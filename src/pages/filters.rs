@@ -1,33 +1,17 @@
-//! Filters: group, category, time, skill and serves, each single-or-none, with Reset and Apply.
+//! Uno's FiltersPage, in the drawer: chips for the group, the cooking time, the skill level and
+//! the serves, then Reset and Apply filter. Nothing changes until Apply.
 
-use crate::model::{serves_label, Difficulty, Group, SearchFilter, TimeLimit, SERVES_MAX};
-use crate::pages::scroll;
+use crate::model::{Difficulty, Group, SearchFilter, TimeLimit, SERVES};
 use crate::store::use_store;
-use crate::ui::{self, Kind};
-use ferroui_base::layout::HorizontalAlignment;
+use crate::ui::{self, NavStart, Type};
+use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
 
-/// A titled group of chips; pressing the selected chip clears the choice.
-fn group<T: Copy + PartialEq + 'static>(
-    pal: crate::theme::Palette,
-    title: &str,
-    options: Vec<(T, String)>,
-    current: Option<T>,
-    set: impl Fn(Option<T>) + Clone + 'static,
-) -> Element {
-    let chips: Vec<Element> = options
-        .into_iter()
-        .map(|(value, text)| {
-            let set = set.clone();
-            let selected = current == Some(value);
-            ui::chip(pal, text, selected, move || set(if selected { None } else { Some(value) }))
-        })
-        .collect();
-    let chips = crate::ui::keyed(chips);
+fn section(pal: crate::theme::Palette, title: &str, chips: Vec<Element>, width: f64, min: f64) -> Element {
     rsx! {
-        StackPanel { spacing: 10.0,
-            {ui::label(title.to_string(), 15.0, pal.text, ferroui_base::media::FontWeight::Bold)}
-            WrapPanel { item_spacing: 8.0, line_spacing: 8.0, {chips} }
+        StackPanel { spacing: 16.0,
+            {ui::text(title.to_string(), Type::TitleSmall, pal.on_surface)}
+            {ui::grid(chips, width, min, 4, 8.0)}
         }
     }
 }
@@ -38,34 +22,49 @@ pub fn Filters() -> Element {
     let pal = store.pal();
     let draft = use_signal(|| store.filter.get_untracked());
     let f = draft.get();
-    let c = store.catalogue;
-    let body = rsx! {
-        StackPanel { spacing: 22.0, margin: (24.0, 8.0, 24.0, 24.0),
-            {group(pal, "Show", Group::ALL.iter().map(|g| (*g, g.label().to_string())).collect(), f.group,
-                move |v| draft.update(|f| f.group = v))}
-            {group(pal, "Category", c.categories.iter().map(|cat| (cat.id, cat.name.clone())).collect(), f.category,
-                move |v| draft.update(|f| f.category = v))}
-            {group(pal, "Time", TimeLimit::ALL.iter().map(|t| (*t, t.label())).collect(), f.time,
-                move |v| draft.update(|f| f.time = v))}
-            {group(pal, "Skill", Difficulty::ALL.iter().map(|d| (*d, d.label().to_string())).collect(), f.difficulty,
-                move |v| draft.update(|f| f.difficulty = v))}
-            {group(pal, "Serves", (1..=SERVES_MAX).map(|s| (s, serves_label(s))).collect(), f.serves,
-                move |v| draft.update(|f| f.serves = v))}
-        }
+    // The drawer's width, less the padding.
+    let width = {
+        let w = store.width.get();
+        let panel = if w >= crate::store::WIDE { w * if w > crate::store::WIDEST { 0.33 } else { 0.66 } } else { w };
+        panel - 32.0
     };
+    let groups: Vec<Element> = Group::ALL
+        .iter()
+        .map(|&g| {
+            ui::chip(pal, g.label(), f.group == Some(g), move || draft.update(|d| d.group = if d.group == Some(g) { None } else { Some(g) }))
+        })
+        .collect();
+    let times: Vec<Element> = TimeLimit::ALL
+        .iter()
+        .map(|&t| ui::chip(pal, &t.label(), f.time == Some(t), move || draft.update(|d| d.time = if d.time == Some(t) { None } else { Some(t) })))
+        .collect();
+    let levels: Vec<Element> = Difficulty::ALL
+        .iter()
+        .map(|&l| {
+            ui::chip(pal, l.label(), f.difficulty == Some(l), move || {
+                draft.update(|d| d.difficulty = if d.difficulty == Some(l) { None } else { Some(l) })
+            })
+        })
+        .collect();
+    let serves: Vec<Element> = SERVES
+        .iter()
+        .map(|&n| ui::chip(pal, &n.to_string(), f.serves == Some(n), move || draft.update(|d| d.serves = if d.serves == Some(n) { None } else { Some(n) })))
+        .collect();
     rsx! {
-        Grid { row_definitions: [auto(), star(1.0), auto()],
-            {crate::pages::settings::sheet_header(store, "Filters")}
-            Border { Grid.row: 1, {scroll(body)} }
-            Grid { Grid.row: 2, column_definitions: [star(1.0), star(1.0)], margin: 20.0,
-                {ui::button_el(pal, Kind::Secondary, "Reset", None, !f.is_empty(), move || draft.set(SearchFilter::default())).name("ResetFilters")
-                    .horizontal_alignment(HorizontalAlignment::Stretch).margin((0.0, 0.0, 6.0, 0.0))}
-                Border { Grid.column: 1, margin: (6.0, 0.0, 0.0, 0.0),
-                    {ui::button_el(pal, Kind::Primary, "Apply", None, true, move || {
-                        store.filter.set(draft.get_untracked());
-                        store.show_tab(crate::store::Tab::Search);
-                    }).name("ApplyFilters").horizontal_alignment(HorizontalAlignment::Stretch)}
+        Grid { name: "FiltersPage", background: pal.surface, row_definitions: [auto(), star(1.0), px(100.0)],
+            {ui::nav_bar(store, NavStart::Close("Filters".into()), vec![])}
+            ScrollViewer { Grid.row: 1, horizontal_scroll_bar_visibility: ScrollBarVisibility::Disabled,
+                StackPanel { margin: 16.0, spacing: 32.0,
+                    {section(pal, "Recipe Categories", groups, width, 120.0)}
+                    {section(pal, "Cooking Time", times, width, 90.0)}
+                    {section(pal, "Skill Level", levels, width, 140.0)}
+                    {section(pal, "Serves", serves, width, 50.0)}
                 }
+            }
+            Grid { Grid.row: 2, column_definitions: [star(1.0), star(1.0)], column_spacing: 16.0, margin: (16.0, 24.0),
+                {ui::secondary_button(pal, "Reset", move || draft.set(SearchFilter::default())).horizontal_alignment(ferroui_base::layout::HorizontalAlignment::Stretch)}
+                {ui::primary_button(pal, "Apply filter", true, move || batch(|| { store.filter.set(draft.get_untracked()); store.close_sheet(); })).height(60.0)
+                    .horizontal_alignment(ferroui_base::layout::HorizontalAlignment::Stretch).set(Grid::column_property(), 1)}
             }
         }
     }

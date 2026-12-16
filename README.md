@@ -1,20 +1,20 @@
-# Ladle
+# Chefs
 
-A recipe app for desktop, written in Rust with [FerroUI](https://github.com/wieslawsoltes/FerroUI) 0.6.
-It follows the screens and behaviour of [Uno Chefs](https://github.com/unoplatform/uno.chefs) under its
-own name, palette, icons, artwork and recipes.
+[Uno Chefs](https://github.com/unoplatform/uno.chefs), the Uno Platform's recipe sample, rebuilt as a
+desktop app in Rust with [FerroUI](https://github.com/wieslawsoltes/FerroUI) 0.6. It uses Uno Chefs'
+own recipes, cooks, pictures, colours, icons, text, layouts and behaviour.
 
 | Wide | Narrow |
 |---|---|
 | ![Home](docs/screenshots/05-home-wide-light.png) | ![Home](docs/screenshots/05-home-narrow-light.png) |
-| ![Recipe](docs/screenshots/10-recipe-wide-light.png) | ![Nutrition, dark](docs/screenshots/12-recipe-nutrition-narrow-dark.png) |
-| ![Cooking, dark](docs/screenshots/13-cooking-wide-dark.png) | ![Filters](docs/screenshots/09-filters-narrow-light.png) |
-| ![Cookbooks](docs/screenshots/16-cookbooks-wide-light.png) | ![Map](docs/screenshots/24-map-narrow-light.png) |
+| ![Recipe](docs/screenshots/10-recipe-wide-light.png) | ![Nutrition, dark](docs/screenshots/13-recipe-nutrition-narrow-dark.png) |
+| ![Live cooking, dark](docs/screenshots/14-cooking-wide-dark.png) | ![Filters](docs/screenshots/09-filters-narrow-light.png) |
+| ![Cookbooks](docs/screenshots/17-cookbooks-wide-light.png) | ![Login](docs/screenshots/03-login-narrow-light.png) |
 
 ## Run it
 
 ```bash
-cargo run
+cargo run --release
 ```
 
 Linux needs the usual X11 or Wayland libraries and fontconfig. The first build compiles FerroUI and
@@ -22,47 +22,45 @@ downloads a prebuilt Skia; it takes a few minutes.
 
 ## What it does
 
-- **Welcome**: three pages with Previous, Next and Skip, then Login.
-- **Login / Register**: mocked sign-in, enabled only when the fields are filled; "Continue as guest".
-- **Main**: Home, Search and Favorites, with a bottom bar below 720 px and a 120 px rail above it.
-- **Home**: trending, categories with counts, recently added (7 newest), popular cooks, cooks near you.
-  "View all" and a category open Search already filtered.
-- **Search**: live search on recipe or category name, result count, filters, clear filters, the last
-  three searches, four recommended and four from popular cooks, empty state.
-- **Filters**: show (popular, trending, recent), category, time, skill, serves; each single-or-none.
-- **Recipe**: time, skill, calories, serves, author; Ingredients, Steps, Reviews (like or dislike) and
-  a Nutrition chart; favourite; Share copies the recipe as text.
-- **Live cooking**: one step at a time with its own timer, then a finish view; Favorite returns Home
-  and clears the back stack.
-- **Favorites**: all favourites, and cookbooks made from them; a cookbook needs a name and a recipe.
-- **Notifications** (All / Unread / Read, grouped Today / Yesterday / Older), **Profile**, **Settings**
-  (details, notifications switch, System / Light / Dark) and the **cookbook editor** open as drawers
-  when wide and sheets when narrow.
-- **Map**: cooks near you on a drawn map.
+The same screens as Uno Chefs, with the same rules:
 
-A favourite, a vote or a cookbook edit shows on every screen at once: the state is one struct of
-signals (`src/store.rs`). Theme, the notifications switch and search history are saved as JSON in the
-user's configuration folder.
+- **Welcome** (3 pages, Previous / Next / Skip), **Login** (enabled once both fields are filled; Apple,
+  Google and Sign Up are mocked and sign in as James Bondi, as in Uno) and **Register**.
+- **Main**: Home, Search and Favorites, with a bottom tab bar below 800 px and a 120 px rail above.
+  Recipe, Live Cooking, Cookbook, the cookbook editor and Near me open inside it.
+- **Home**: Trending Now (first 10), Categories with counts, Recently Added (7 newest), Popular
+  Contributors; "View all" opens Search on Popular or Recent, a category opens it filtered.
+- **Search** and **Filters** (group, cooking time, skill level, serves 1–5; applied on "Apply filter").
+- **Recipe**: the facts card, Ingredients, Steps, Reviews (thumbs up / down) and Nutrition (donut and
+  bars), favourite, Start Cooking!
+- **Live cooking**: steps with their ingredients, pips, Back / Next / Done!, then Hurray! with a
+  5-star rating, Previous and Favorite (which goes Home).
+- **Favorites**: All Recipes and My Cookbooks; a cookbook needs a name and a recipe, or Uno's error
+  dialog shows.
+- **Notifications**, **Profile** and **Settings** open in Uno's drawer: from the right at 66% (33%
+  past 1080 px) when wide, full screen when narrow.
 
-### Where it differs from Uno Chefs on purpose
+### Where it differs from Uno Chefs
 
-- Step videos are replaced by drawn illustrations and a working step timer.
-- The live map is a drawn one.
-- Share copies text to the clipboard.
-- A guest sign-in replaces the Apple and Google buttons.
-- Notifications group by calendar date, so none shows under both Yesterday and Older.
-- The Serves filter's last option is 5+, because some recipes serve 6 to 12.
+- **No video**: Live Cooking shows the recipe's picture with a play mark where Uno plays its cooking
+  video. FerroUI's video control needs GStreamer on Linux, which this build avoids.
+- **No map tiles**: Near me draws a plain street plan under Uno's three pins and callouts, placed by
+  the same coordinates; Uno shows Bing road tiles through Mapsui.
+- **Share does nothing**: Uno opens the system share sheet, which a desktop window does not have.
+- **Controls**: text boxes, the check box, the switch and the combo box are FerroUI's Material theme
+  with Uno's colours, so they look Material 3 rather than exactly Uno Material.
+- Review thumbs use Uno's icons; Uno's older review template with emoji is not used.
 
 ## Layout of the code
 
 | File | What |
 |---|---|
-| `src/model.rs` | Domain types and rules: search filter, history, notification groups, cookbook checks, votes |
-| `src/data.rs` | The catalogue from `assets/data/catalogue.json` (made by `tools/gen_catalogue.py`) |
+| `src/model.rs` | Domain types and Uno's rules: search, filters, notification groups, cookbook check, votes |
+| `src/data.rs`, `src/images.rs` | Uno's data and pictures, converted by `tools/convert_uno.py` and `tools/convert_assets.py`, embedded |
 | `src/store.rs` | Application state and its operations |
-| `src/settings.rs` | Saved settings |
-| `src/theme.rs`, `src/ui.rs`, `src/icons.rs`, `src/fonts.rs` | Palette, building blocks, icons, embedded fonts |
-| `src/app.rs`, `src/pages/*` | The root with sheet, dialog and toast, and one file per screen |
+| `src/settings.rs` | Saved settings (theme, notifications switch) |
+| `src/theme.rs`, `src/ui.rs`, `src/icons.rs` | Uno's colours, building blocks drawn to Uno Material's sizes, Uno's icons |
+| `src/app.rs`, `src/pages/*` | The root with the drawer and the dialog, and one file per Uno page |
 | `src/tests.rs` | Scenario tests that drive the mounted app by control name |
 | `src/shots.rs` | Screenshot run |
 
@@ -73,18 +71,17 @@ cargo test
 ```
 
 ```bash
-LADLE_SHOTS=shots LADLE_SEED=7 cargo run
+CHEFS_SHOTS=shots cargo run --release
 ```
 
-The second walks 24 scenes at a narrow and a wide size in light and dark and writes the PNGs to
-`shots/`. `LADLE_SCENES=home,recipe`, `LADLE_SIZES=narrow` and `LADLE_THEMES=dark` narrow it down.
+The second walks 25 scenes at a narrow and a wide size in light and dark and writes the PNGs to
+`shots/`. `CHEFS_SCENES=home,recipe`, `CHEFS_SIZES=narrow` and `CHEFS_THEMES=dark` narrow it down.
 On a machine without a display, prefix it with `xvfb-run -a`.
 
 ## Credits and licences
 
-- Ladle's code is under the Apache License 2.0 (`LICENSE`).
-- The screens and behaviour follow [Uno Chefs](https://github.com/unoplatform/uno.chefs) by the Uno
-  Platform team, Apache-2.0; its licence text is in `LICENSE-uno-chefs.md`. No Uno Chefs images,
-  videos, data or copy are included, and Ladle is not affiliated with or endorsed by Uno Platform.
-- Fonts: Bricolage Grotesque and Figtree, SIL Open Font License (`assets/fonts/OFL-*.txt`).
-- Recipes, cooks, icons and illustrations are original to this project.
+- The design, data, pictures, icons and text are from [Uno Chefs](https://github.com/unoplatform/uno.chefs)
+  by the Uno Platform team, Apache License 2.0; its licence text is in `LICENSE-uno-chefs.md`.
+- The Apple, Google and carrot icons are Font Awesome Free glyphs (CC BY 4.0), as Uno Chefs uses them.
+- Roboto, embedded by FerroUI's Material theme, is under the SIL Open Font License.
+- This port's own code is under the Apache License 2.0 (`LICENSE`).

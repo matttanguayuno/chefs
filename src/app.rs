@@ -1,26 +1,19 @@
-//! The root: the page on top of the back stack, and above it the sheet, the dialog and the
-//! toast. Records the window width so pages can switch between narrow and wide layouts.
+//! The root: the page on top of the back stack, and above it Uno's responsive drawer and the
+//! dialog. Records the window width so pages switch between the narrow and wide layouts.
 
-use crate::fonts;
-use crate::icons::{icon, Icon};
 use crate::pages;
-use crate::store::{use_store, Route, Sheet};
+use crate::store::{use_store, Route, Sheet, WIDE, WIDEST};
 use crate::theme::ThemeChoice;
-use ferroui_base::styling::ThemeVariant;
-use crate::ui::{self, Kind};
+use crate::ui::{self, Type};
 use ferroui_base::layout::{HorizontalAlignment, VerticalAlignment};
-use ferroui_base::media::FontWeight;
-use ferroui_base::threading::{DispatcherPriority, DispatcherTimer};
-use ferroui_base::Visual;
+use ferroui_base::styling::ThemeVariant;
+use ferroui_base::{CornerRadius, Visual};
 use ferroui_view::prelude::*;
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::Duration;
 
 #[component(rerender)]
 pub fn App() -> Element {
     let store = use_store();
-    // With the System theme, the platform's variant decides Ladle's palette too.
+    // With the System theme, the platform's variant decides the palette too.
     let variant = use_theme_variant();
     use_effect_with((variant, store.theme.get()), move |(variant, choice)| {
         if *choice == ThemeChoice::System {
@@ -36,12 +29,9 @@ pub fn App() -> Element {
         Route::Welcome => rsx! { pages::welcome::Welcome {} },
         Route::Login => rsx! { pages::login::Login {} },
         Route::Register => rsx! { pages::login::Register {} },
-        Route::Main => rsx! { pages::main::MainPage {} },
-        Route::Recipe(id) => rsx! { pages::recipe::RecipePage { id } },
-        Route::Cooking(id) => rsx! { pages::cooking::Cooking { id } },
-        Route::Cookbook(id) => rsx! { pages::favorites::CookbookPage { id } },
-        Route::Map => rsx! { pages::map::MapPage {} },
+        _ => rsx! { pages::main::MainPage {} },
     };
+    let key = if route.in_main() { "Main".to_string() } else { route.key() };
     rsx! {
         Grid { name: "Root", background: pal.background,
             on_changed(Visual::bounds_property(), move |rect| {
@@ -50,51 +40,43 @@ pub fn App() -> Element {
                     store.width.set(w);
                 }
             }),
-            Border { key: route.key(), {page} }
-            SheetHost {}
+            Border { key, {page} }
+            Drawer {}
             DialogHost {}
-            ToastHost {}
         }
     }
 }
 
-/// The open sheet: a drawer from the right when wide, a sheet from the bottom when narrow.
+/// Uno's ResponsiveDrawerFlyoutStyle: from the right, 66% wide (33% above 1080) with rounded
+/// left corners when wide; the whole window when narrow.
 #[component(rerender)]
-fn SheetHost() -> Element {
+fn Drawer() -> Element {
     let store = use_store();
     let Some(sheet) = store.sheet.get() else { return Element::Empty };
     let pal = store.pal();
-    let narrow = store.narrow();
-    let body = match sheet.clone() {
+    let width = store.width.get();
+    let body = match sheet {
         Sheet::Notifications => rsx! { pages::notifications::Notifications {} },
         Sheet::Filters => rsx! { pages::filters::Filters {} },
         Sheet::Profile(user) => rsx! { pages::profile::Profile { user } },
-        Sheet::Settings => rsx! { pages::settings::SettingsSheet {} },
-        Sheet::CookbookEditor(id) => rsx! { pages::favorites::CookbookEditor { id } },
+        Sheet::Settings => rsx! { pages::settings::SettingsPage {} },
     };
-    let panel = border()
-        .name("Sheet")
-        .key(format!("{sheet:?}"))
-        .background(pal.surface)
-        .child(body);
-    let panel = if narrow {
-        panel
-            .vertical_alignment(VerticalAlignment::Bottom)
-            .max_height(store.width.get() * 4.0)
-            .margin((0.0, 48.0, 0.0, 0.0))
-            .corner_radius(ferroui_base::CornerRadius::new(24.0, 24.0, 0.0, 0.0))
+    let panel = border().name("Drawer").key(format!("{sheet:?}")).background(pal.background).clip_to_bounds(true).child(body);
+    let panel = if width >= WIDE {
+        let share = if width > WIDEST { 0.33 } else { 0.66 };
+        panel.horizontal_alignment(HorizontalAlignment::Right).width(width * share).corner_radius(CornerRadius::new(20.0, 0.0, 0.0, 20.0))
     } else {
-        panel.horizontal_alignment(HorizontalAlignment::Right).width(440.0).corner_radius(ferroui_base::CornerRadius::new(24.0, 0.0, 0.0, 24.0))
+        panel
     };
     rsx! {
         Grid {
-            Border { name: "Scrim", background: pal.scrim, on_pointer_pressed: move |_| store.close_sheet() }
+            Border { name: "Scrim", background: pal.scrim(), on_pointer_pressed: move |_| store.close_sheet() }
             {panel}
         }
     }
 }
 
-/// A message that must be dismissed.
+/// A ContentDialog with one button.
 #[component(rerender)]
 fn DialogHost() -> Element {
     let store = use_store();
@@ -102,44 +84,16 @@ fn DialogHost() -> Element {
     let pal = store.pal();
     rsx! {
         Grid {
-            Border { background: pal.scrim }
-            Border { name: "Dialog", background: pal.raised, corner_radius: 22.0, padding: 24.0, max_width: 380.0, margin: 24.0,
+            Border { background: pal.scrim() }
+            Border { name: "Dialog", background: pal.surface, corner_radius: 28.0, padding: 24.0, min_width: 280.0, max_width: 400.0, margin: 24.0,
                 horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Center,
-                StackPanel { spacing: 12.0,
-                    {ui::heading(dialog.title.clone(), 20.0, pal.text)}
-                    {ui::body(dialog.text.clone(), 15.0, pal.muted)}
-                    Border { horizontal_alignment: HorizontalAlignment::Right, margin: (0.0, 8.0, 0.0, 0.0),
-                        {ui::button_el(pal, Kind::Primary, "OK", None, true, move || store.dialog.set(None)).name("DialogOk")}
+                StackPanel { spacing: 16.0,
+                    {ui::text(dialog.title.clone(), Type::HeadlineSmall, pal.on_surface)}
+                    {ui::text(dialog.text.clone(), Type::BodyMedium, pal.on_surface_variant)}
+                    Border { horizontal_alignment: HorizontalAlignment::Right,
+                        {ui::text_button(pal, "OK", None, move || store.dialog.set(None)).name("DialogOk")}
                     }
                 }
-            }
-        }
-    }
-}
-
-/// A short confirmation at the bottom that goes away by itself.
-#[component(rerender)]
-fn ToastHost() -> Element {
-    let store = use_store();
-    let timer = use_hook(|| Rc::new(RefCell::new(None)));
-    let text = store.toast.get();
-    use_effect_with(text.clone(), move |text| {
-        if text.is_some() {
-            let sub = DispatcherTimer::run_once(move || store.toast.set(None), Duration::from_millis(2600), DispatcherPriority::NORMAL);
-            *timer.borrow_mut() = Some(sub);
-        }
-    });
-    let Some(text) = text else { return Element::Empty };
-    let pal = store.pal();
-    let bottom = if store.narrow() && store.route() == Route::Main { 92.0 } else { 28.0 };
-    rsx! {
-        Border { name: "Toast", background: if pal.dark { pal.raised } else { pal.text }, corner_radius: 22.0, padding: (18.0, 11.0),
-            horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Bottom, margin: (24.0, 0.0, 24.0, bottom),
-            is_hit_test_visible: false,
-            StackPanel { orientation: ferroui_base::layout::Orientation::Horizontal, spacing: 8.0,
-                {icon(Icon::Check, 18.0, if pal.dark { pal.primary } else { pal.accent })}
-                TextBlock { text, foreground: if pal.dark { pal.text } else { pal.background }, font_family: fonts::body(),
-                    font_weight: FontWeight::SemiBold, font_size: 14.0, vertical_alignment: VerticalAlignment::Center }
             }
         }
     }

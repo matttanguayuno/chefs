@@ -1,93 +1,146 @@
-//! Favorites (All Recipes and My Cookbooks), a cookbook's page, and the cookbook editor.
+//! Uno's FavoriteRecipesPage (All Recipes and My Cookbooks), CookbookDetailPage and
+//! CreateUpdateCookbookPage.
 
 use crate::icons::{icon, Icon};
-use crate::model::{page, page_count, Cookbook};
-use crate::pages::search::card_grid;
-use crate::pages::{columns, main::header_actions, scroll, top_bar};
-use crate::store::{use_store, Route, Sheet, Store};
-use crate::ui::{self, Kind};
-use ferroui_base::layout::{HorizontalAlignment, Orientation, VerticalAlignment};
-use ferroui_base::media::FontWeight;
+use crate::model::{Cookbook, Group, SearchFilter};
+use crate::pages::home::tab_nav_bar;
+use crate::store::{use_store, Route, Store};
+use crate::ui::{self, NavStart, Type};
+use ferroui_base::layout::{HorizontalAlignment, VerticalAlignment};
+use ferroui_base::CornerRadius;
+use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Part {
+pub const NO_FAVORITES: &str = "You haven't added any recipes to your favorites. Start exploring and find delicious recipes to try and love! Once you've found a recipe you enjoy, click on the heart icon to add it to your favorites for easy access later.";
+pub const NO_COOKBOOKS: &str = "It looks like you haven't created any cookbooks yet. Cookbooks are a great way to organize your recipes into collections. ";
+
+/// The grid of the favourites and the cookbooks: 2 columns of 155 at least when narrow, up to 7
+/// of 240 when wide.
+fn favorites_grid(store: Store, items: Vec<Element>, available: f64) -> Element {
+    if store.wide() {
+        ui::grid(items, available, 240.0, 7, 15.0)
+    } else {
+        ui::grid(items, available, 155.0, 2, 8.0)
+    }
+}
+
+/// The page's content width: the window less the rail and the padding.
+fn available(store: Store, padding: f64) -> f64 {
+    store.width.get() - if store.wide() { 120.0 } else { 0.0 } - 2.0 * padding
+}
+
+fn cookbook_card(store: Store, cb: &Cookbook) -> Element {
+    let pal = store.pal();
+    let id = cb.id;
+    let pic = |i: usize| cb.recipes.get(i).map(|r| ui::recipe_picture(store.catalogue.recipe(*r), CornerRadius::uniform(12.0)));
+    let first: Element = pic(0).map(Into::into).unwrap_or(Element::Empty);
+    let second: Element = pic(1).map(Into::into).unwrap_or(Element::Empty);
+    let third: Element = match pic(2) {
+        Some(p) => p.into(),
+        None => button()
+            .name(format!("AddTo{id}"))
+            .automation_properties_name("Add recipes")
+            .content(icon(Icon::Add, pal.on_surface))
+            .background(pal.background)
+            .corner_radius(12.0)
+            .min_height(57.0)
+            .horizontal_alignment(HorizontalAlignment::Stretch)
+            .vertical_alignment(VerticalAlignment::Stretch)
+            .on_click(move |_| store.go(Route::CookbookEditor(Some(id))))
+            .into(),
+    };
+    let body = rsx! {
+        StackPanel { margin: 4.0,
+            Grid { height: 144.0, column_definitions: [star(1.0), star(1.0)], column_spacing: 4.0,
+                Border { corner_radius: 12.0, {first} }
+                Grid { Grid.column: 1, row_definitions: [star(1.0), star(1.0)], row_spacing: 4.0,
+                    Border { background: pal.background, corner_radius: 12.0, {second} }
+                    Border { Grid.row: 1, corner_radius: 12.0, {third} }
+                }
+            }
+            StackPanel { margin: 12.0, spacing: 2.0,
+                {ui::line(cb.name.clone(), Type::TitleSmall, pal.on_surface)}
+                {ui::text(format!("{} recipes", cb.recipes.len()), Type::CaptionMedium, pal.on_surface_medium())}
+            }
+        }
+    };
+    ui::card_button(pal, body, &cb.name, format!("Cookbook{id}"), move || store.go(Route::Cookbook(id)))
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum FavTab {
     Recipes,
     Cookbooks,
 }
 
-/// Up to four pictures of a cookbook's recipes, in a square.
-fn mosaic(store: Store, book: &Cookbook, size: f64) -> Element {
-    let pal = store.pal();
-    let tiles: Vec<Element> = (0..4)
-        .map(|i| match book.recipes.get(i) {
-            Some(id) => ui::dish(store.catalogue.recipe(*id), 0.0),
-            None => rsx! { Border { background: pal.sunken } },
-        })
-        .collect();
-    let tiles = crate::ui::keyed(tiles);
-    rsx! {
-        Border { width: size, height: size, corner_radius: 16.0, clip_to_bounds: true,
-            UniformGrid { columns: 2, rows: 2, {tiles} }
-        }
-    }
-}
-
-fn cookbook_card(store: Store, book: &Cookbook) -> Element {
-    let pal = store.pal();
-    let id = book.id;
-    let n = book.recipes.len();
-    let name = book.name.clone();
-    let content = rsx! {
-        StackPanel { spacing: 10.0, margin: 12.0,
-            {mosaic(store, book, 156.0)}
-            {ui::label(name.clone(), 16.0, pal.text, FontWeight::Bold)}
-            {ui::label(if n == 1 { "1 recipe".into() } else { format!("{n} recipes") }, 13.0, pal.muted, FontWeight::Normal)}
-        }
-    };
-    button()
-        .name(format!("Cookbook{id}"))
-        .content(ui::card(pal, content))
-        .corner_radius(18.0)
-        .automation_properties_name(name)
-        .on_click(move |_| store.go(Route::Cookbook(id)))
-        .into()
-}
-
 #[component(rerender)]
-pub fn FavoritesTab() -> Element {
+pub fn FavoritesPage() -> Element {
     let store = use_store();
     let pal = store.pal();
-    let part = use_signal(|| Part::Recipes);
-    let current = part.get();
-    let narrow = store.narrow();
-    let pad = if narrow { 16.0 } else { 32.0 };
-    let width = store.width.get() - if narrow { 32.0 } else { 184.0 };
-    let favs = store.favourites.get();
-    let books = store.cookbooks.get();
+    let tab = use_signal(|| FavTab::Recipes);
+    let current = tab.get();
+    let favourites = store.favourites.get();
+    let cookbooks = store.cookbooks.get();
+    let width = available(store, 16.0);
     let body = match current {
-        Part::Recipes if favs.is_empty() => ui::empty_state(pal, Icon::Heart, "No favourites yet", "Tap the heart on any recipe to keep it here."),
-        Part::Recipes => rsx! { Border { margin: (-7.0, 0.0), {card_grid(store, &favs, columns(width, 260.0), 140.0)} } },
-        Part::Cookbooks => {
-            let cards: Vec<Element> = books.iter().map(|b| cookbook_card(store, b)).collect();
-            let cards = crate::ui::keyed(cards);
-            let new = ui::button_el(pal, Kind::Primary, "New cookbook", Some(Icon::Plus), true, move || store.open(Sheet::CookbookEditor(None)))
-                .name("NewCookbook")
-                .horizontal_alignment(HorizontalAlignment::Left);
-            if cards.is_empty() {
-                rsx! { StackPanel { {ui::empty_state(pal, Icon::Book, "No cookbooks yet", "Group your favourites into cookbooks: weeknights, baking day, anything.")}
-                    Border { horizontal_alignment: HorizontalAlignment::Center, {new} } } }
+        FavTab::Recipes if favourites.is_empty() => ui::empty_state(
+            store,
+            "empty_box",
+            (72.0, 72.0),
+            "No Favorites Yet",
+            NO_FAVORITES,
+            Some(
+                ui::text_button(pal, "See popular recipes", Some(Icon::StarOutline), move || {
+                    store.search_with(SearchFilter { group: Some(Group::Popular), ..Default::default() })
+                })
+                .into(),
+            ),
+        ),
+        FavTab::Recipes => {
+            let cards = favourites.iter().map(|&id| ui::recipe_card(store, store.catalogue.recipe(id))).collect();
+            rsx! {
+                ScrollViewer { vertical_scroll_bar_visibility: ScrollBarVisibility::Hidden,
+                    StackPanel {
+                        {ui::text(format!("{} results", favourites.len()), Type::BodyLarge, pal.on_background).margin((0.0, 0.0, 0.0, 10.0))}
+                        {favorites_grid(store, cards, width)}
+                    }
+                }
+            }
+        }
+        FavTab::Cookbooks => {
+            let list = if cookbooks.is_empty() {
+                ui::empty_state(
+                    store,
+                    "empty_box",
+                    (72.0, 72.0),
+                    "No Cookbooks Created",
+                    NO_COOKBOOKS,
+                    Some(ui::text_button(pal, "Create cookbook", Some(Icon::Add), move || store.go(Route::CookbookEditor(None))).into()),
+                )
             } else {
-                rsx! { StackPanel { spacing: 14.0, {new} WrapPanel { name: "Cookbooks", item_spacing: 14.0, line_spacing: 14.0, {cards} } } }
+                let cards = cookbooks.iter().map(|cb| cookbook_card(store, cb)).collect();
+                rsx! {
+                    ScrollViewer { vertical_scroll_bar_visibility: ScrollBarVisibility::Hidden,
+                        Border { margin: (0.0, 0.0, 0.0, 16.0), {favorites_grid(store, cards, width)} }
+                    }
+                }
+            };
+            rsx! {
+                Grid {
+                    {list}
+                    {ui::fab(pal, "Add", "AddCookbook", icon(Icon::Add, pal.on_primary), move || store.go(Route::CookbookEditor(None)))}
+                }
             }
         }
     };
-    let parts = [(Part::Recipes, format!("All recipes ({})", favs.len())), (Part::Cookbooks, format!("My cookbooks ({})", books.len()))];
+    let tabs = ui::top_tabs(pal, &[(FavTab::Recipes, "All Recipes"), (FavTab::Cookbooks, "My Cookbooks")], current, move |t| tab.set(t));
     rsx! {
-        Grid { row_definitions: [auto(), auto(), star(1.0)],
-            {top_bar(store, "Favorites", header_actions(store))}
-            Border { Grid.row: 1, margin: (pad, 4.0, pad, 12.0), {ui::tab_bar(pal, &parts, current, move |p| part.set(p))} }
-            Border { Grid.row: 2, {scroll(rsx! { Border { margin: (pad, 0.0, pad, 32.0), {body} } })} }
+        Grid { name: "FavoritesPage", row_definitions: [auto(), star(1.0)],
+            {tab_nav_bar(store)}
+            Grid { Grid.row: 1, margin: 16.0, row_definitions: [auto(), star(1.0)], row_spacing: 16.0,
+                {tabs}
+                Border { Grid.row: 1, key: format!("{current:?}"), {body} }
+            }
         }
     }
 }
@@ -96,112 +149,95 @@ pub fn FavoritesTab() -> Element {
 pub fn CookbookPage(id: u32) -> Element {
     let store = use_store();
     let pal = store.pal();
-    let Some(book) = store.cookbook(id) else {
-        return rsx! { StackPanel { {top_bar(store, "Cookbook", vec![])} {ui::empty_state(pal, Icon::Book, "This cookbook is gone", "It may have been deleted.")} } };
-    };
-    let narrow = store.narrow();
-    let pad = if narrow { 16.0 } else { 32.0 };
-    let width = store.width.get() - 2.0 * pad;
-    let edit = ui::button_el(pal, Kind::Secondary, "Edit", Some(Icon::Edit), true, move || store.open(Sheet::CookbookEditor(Some(id))))
-        .name("EditCookbook")
-        .min_height(40.0)
-        .padding((14.0, 6.0))
-        .into();
-    let n = book.recipes.len();
-    let body = if book.recipes.is_empty() {
-        ui::empty_state(pal, Icon::Book, "Nothing in here", "Edit the cookbook to add some of your favourites.")
-    } else {
-        rsx! { Border { margin: (-7.0, 0.0), {card_grid(store, &book.recipes, columns(width, 260.0), 140.0)} } }
-    };
+    let _ = store.favourites.get();
+    let Some(cb) = store.cookbook(id) else { return Element::Empty };
+    let width = available(store, 16.0);
+    let cards = cb.recipes.iter().map(|&r| ui::recipe_card(store, store.catalogue.recipe(r))).collect();
     rsx! {
-        Grid { row_definitions: [auto(), star(1.0)],
-            {top_bar(store, &book.name, vec![edit])}
-            Border { Grid.row: 1, {scroll(rsx! { StackPanel { margin: (pad, 4.0, pad, 32.0), spacing: 12.0,
-                {ui::label(if n == 1 { "1 recipe".into() } else { format!("{n} recipes") }, 14.0, pal.muted, FontWeight::Medium)}
-                {body} } })} }
+        Grid { name: "CookbookPage", row_definitions: [auto(), star(1.0)],
+            {ui::nav_bar(store, NavStart::Back(cb.name.clone()), vec![])}
+            Grid { Grid.row: 1,
+                ScrollViewer { vertical_scroll_bar_visibility: ScrollBarVisibility::Hidden,
+                    StackPanel { margin: 16.0,
+                        {ui::text(format!("{} results", cb.recipes.len()), Type::BodyLarge, pal.on_background).margin((0.0, 0.0, 0.0, 16.0))}
+                        {favorites_grid(store, cards, width)}
+                    }
+                }
+                {ui::fab(pal, "Edit", "EditCookbook", icon(Icon::Edit, pal.on_primary), move || store.go(Route::CookbookEditor(Some(id))))}
+            }
         }
     }
 }
 
-/// The editor: a name and a multi-select of favourited recipes, paged by 20.
+/// A favourite in the editor: a filled heart when it is in the cookbook.
+fn pick_card(store: Store, id: u32, selected: bool, on: impl Fn() + 'static) -> Element {
+    let pal = store.pal();
+    let r = store.catalogue.recipe(id);
+    let body = rsx! {
+        StackPanel {
+            Border { height: 144.0, {ui::recipe_picture(r, CornerRadius::uniform(0.0))} }
+            Grid { column_definitions: [star(1.0), auto()], column_spacing: 16.0, margin: 16.0,
+                StackPanel { spacing: 4.0, vertical_alignment: VerticalAlignment::Center,
+                    {ui::line(r.name.clone(), Type::TitleSmall, pal.on_surface)}
+                    {ui::line(r.time_cal(), Type::CaptionMedium, pal.on_surface_medium())}
+                }
+                Border { Grid.column: 1, vertical_alignment: VerticalAlignment::Top,
+                    {if selected { icon(Icon::HeartFilled, pal.primary) } else { icon(Icon::Heart, pal.on_surface) }}
+                }
+            }
+        }
+    };
+    ui::card_button(pal, body, &r.name, format!("Pick{id}"), on)
+}
+
 #[component(rerender)]
 pub fn CookbookEditor(id: Option<u32>) -> Element {
     let store = use_store();
     let pal = store.pal();
-    let existing = id.and_then(|id| store.cookbook(id));
-    let name = use_signal(|| existing.as_ref().map(|b| b.name.clone()).unwrap_or_default());
-    let chosen = use_signal(|| existing.as_ref().map(|b| b.recipes.clone()).unwrap_or_default());
-    let page_no = use_signal(|| 0usize);
-    let favs = store.favourites.get();
-    let pages = page_count(favs.len());
-    let p = page_no.get().min(pages - 1);
-    let picked = chosen.get();
-    let rows: Vec<Element> = page(&favs, p)
+    let existing = id.and_then(|i| store.cookbook(i));
+    let name = use_signal(|| existing.as_ref().map(|c| c.name.clone()).unwrap_or_default());
+    let picked = use_signal(|| existing.as_ref().map(|c| c.recipes.clone()).unwrap_or_default());
+    let chosen = picked.get();
+    let width = available(store, 16.0);
+    let cards: Vec<Element> = store
+        .favourites
+        .get()
         .into_iter()
-        .map(|rid| {
-            let r = store.catalogue.recipe(rid);
-            let on = picked.contains(&rid);
-            let content = rsx! {
-                Grid { column_definitions: [px(56.0), star(1.0), auto()],
-                    Border { width: 56.0, height: 56.0, {ui::dish(r, 12.0)} }
-                    StackPanel { Grid.column: 1, margin: (12.0, 0.0), vertical_alignment: VerticalAlignment::Center, spacing: 2.0,
-                        {ui::label(r.name.clone(), 15.0, pal.text, FontWeight::SemiBold)}
-                        {ui::label(store.catalogue.category(r.category).name.clone(), 12.0, pal.muted, FontWeight::Normal)}
+        .map(|r| {
+            let on = chosen.contains(&r);
+            pick_card(store, r, on, move || {
+                picked.update(|p| {
+                    if let Some(i) = p.iter().position(|x| *x == r) {
+                        p.remove(i);
+                    } else {
+                        p.push(r);
                     }
-                    Border { Grid.column: 2, width: 26.0, height: 26.0, corner_radius: 8.0, vertical_alignment: VerticalAlignment::Center,
-                        background: if on { pal.primary } else { pal.surface }, border_brush: if on { pal.primary } else { pal.border }, border_thickness: 2.0,
-                        Border { horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Center,
-                            {if on { icon(Icon::Check, 16.0, pal.on_primary) } else { Element::Empty }} }
-                    }
-                }
-            };
-            button()
-                .name(format!("Pick{rid}"))
-                .content(content)
-                .horizontal_content_alignment(HorizontalAlignment::Stretch)
-                .padding(6.0)
-                .corner_radius(12.0)
-                .background(if on { pal.primary_soft } else { ferroui_base::media::Color::from_argb(0, 0, 0, 0) })
-                .automation_properties_name(format!("{}{}", r.name, if on { ", selected" } else { "" }))
-                .on_click(move |_| chosen.update(|c| if let Some(i) = c.iter().position(|x| *x == rid) { c.remove(i); } else { c.push(rid); }))
-                .into()
+                })
+            })
         })
         .collect();
-    let rows = crate::ui::keyed(rows);
-    let list = if favs.is_empty() {
-        ui::empty_state(pal, Icon::Heart, "No favourites to add", "Cookbooks are made from favourites. Heart a few recipes first.")
-    } else {
-        rsx! { StackPanel { name: "Picker", spacing: 2.0, {rows} } }
-    };
-    let title = if existing.is_some() { "Edit cookbook" } else { "New cookbook" };
+    let (title, subtitle, save) =
+        if id.is_some() { ("Update Cookbook", "Manage cookbook's recipes", "Apply change") } else { ("Create Cookbook", "Add recipes", "Create cookbook") };
+    let cancel = ui::primary_button(pal, "Cancel", true, move || store.back()).horizontal_alignment(HorizontalAlignment::Stretch);
+    let submit = ui::primary_button(pal, save, true, move || {
+        store.save_cookbook(id, &name.get_untracked(), picked.get_untracked());
+    })
+    .horizontal_alignment(HorizontalAlignment::Stretch)
+    .set(Grid::column_property(), 1);
     rsx! {
-        Grid { row_definitions: [auto(), auto(), star(1.0), auto(), auto()],
-            {crate::pages::settings::sheet_header(store, title)}
-            StackPanel { Grid.row: 1, margin: (24.0, 0.0, 24.0, 8.0), spacing: 12.0,
-                {crate::pages::login::field(store, "CookbookName", "Name", name, false)}
-                Grid { column_definitions: [star(1.0), auto()],
-                    {ui::label("Recipes from your favourites", 14.0, pal.text, FontWeight::Bold)}
-                    Border { Grid.column: 1, {ui::label(format!("{} selected", picked.len()), 13.0, pal.muted, FontWeight::Medium)} }
+        Grid { name: "CookbookEditor", row_definitions: [auto(), star(1.0), px(108.0)],
+            {ui::nav_bar(store, NavStart::Back(title.into()), vec![])}
+            ScrollViewer { Grid.row: 1, horizontal_scroll_bar_visibility: ScrollBarVisibility::Disabled,
+                StackPanel { margin: 16.0, spacing: 16.0,
+                    {ui::text_field(pal, name, "Cookbook name", None)}
+                    {ui::text(subtitle, Type::BodyLarge, pal.on_background).margin((0.0, 16.0, 0.0, 8.0))}
+                    {favorites_grid(store, cards, width)}
                 }
             }
-            Border { Grid.row: 2, {scroll(rsx! { Border { margin: (18.0, 0.0), {list} } })} }
-            if pages > 1 {
-                StackPanel { Grid.row: 3, orientation: Orientation::Horizontal, spacing: 8.0, horizontal_alignment: HorizontalAlignment::Center, margin: 8.0,
-                    {ui::icon_button(pal, Icon::Back, "Previous page", move || page_no.update(|p| *p = p.saturating_sub(1))).is_enabled(p > 0)}
-                    {ui::label(format!("Page {} of {}", p + 1, pages), 14.0, pal.muted, FontWeight::Medium)}
-                    {ui::icon_button(pal, Icon::Forward, "Next page", move || page_no.update(|q| *q = (*q + 1).min(pages - 1))).is_enabled(p + 1 < pages)}
-                }
-            }
-            Grid { Grid.row: 4, column_definitions: [star(1.0), star(1.0)], margin: 20.0,
-                {ui::button_el(pal, Kind::Secondary, "Cancel", None, true, move || store.close_sheet()).name("CancelCookbook")
-                    .horizontal_alignment(HorizontalAlignment::Stretch).margin((0.0, 0.0, 6.0, 0.0))}
-                Border { Grid.column: 1, margin: (6.0, 0.0, 0.0, 0.0),
-                    {ui::button_el(pal, Kind::Primary, "Save", None, true, move || {
-                        store.save_cookbook(id, &name.get_untracked(), chosen.get_untracked());
-                    }).name("SaveCookbook").horizontal_alignment(HorizontalAlignment::Stretch)}
-                }
+            Grid { Grid.row: 2, background: pal.surface, column_definitions: [star(1.0), star(1.0)], column_spacing: 16.0, padding: (16.0, 24.0),
+                {cancel}
+                {submit}
             }
         }
     }
 }
-

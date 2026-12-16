@@ -1,107 +1,134 @@
-//! Cooks near you, on a drawn map, with a list beside or below it.
+//! Uno's MapPage ("Near me"): three contributors pinned around Montreal, each pin opening a
+//! callout with the name and the count of recipes, and the user's own location.
+//!
+//! Uno draws Bing road tiles under the pins with Mapsui. This build has no tile provider, so it
+//! draws a plain street plan under the same pins, placed by the same coordinates at the same zoom.
 
-use crate::fonts;
-use crate::icons::{icon_filled, Icon};
-use crate::pages::{scroll, top_bar};
-use crate::store::{use_store, Sheet};
-use crate::theme::mix;
-use crate::ui;
+use crate::images;
+use crate::store::use_store;
+use crate::theme::alpha;
+use crate::ui::{self, NavStart, Type};
 use ferroui_base::layout::{HorizontalAlignment, VerticalAlignment};
-use ferroui_base::media::{FontWeight, PenLineCap, Stretch};
+use ferroui_base::media::{Color, Stretch};
+use ferroui_controls::Canvas;
 use ferroui_view::prelude::*;
+
+/// Name, latitude, longitude and recipes, as MapPage.xaml.cs has them.
+pub const CONTRIBUTORS: [(&str, f64, f64, u32); 3] =
+    [("Troyan Smith", 45.5018, -73.5566, 45), ("Niki Samantha", 45.5411, -73.5770, 20), ("Mike Baker", 45.5113, -73.5961, 15)];
+
+/// Web Mercator at zoom 13: pixels per degree of longitude, and the y of a latitude.
+const SCALE: f64 = 256.0 * 8192.0 / 360.0;
+fn mercator_y(lat: f64) -> f64 {
+    let r = lat.to_radians();
+    (r.tan() + 1.0 / r.cos()).ln().to_degrees() * SCALE
+}
 
 #[component(rerender)]
 pub fn MapPage() -> Element {
     let store = use_store();
     let pal = store.pal();
-    let narrow = store.narrow();
-    let selected = use_signal(|| None::<u32>);
-    let sel = selected.get();
-    let near = store.catalogue.nearby_cooks();
-    let (w, h) = (600.0, 400.0);
-    let land = if pal.dark { rgb(0x1B2723) } else { rgb(0xE7EEE6) };
-    let road = if pal.dark { rgb(0x2E3D37) } else { rgb(0xFFFFFF) };
-    let park = if pal.dark { rgb(0x1E3A2E) } else { rgb(0xCFE5C8) };
-    let water = if pal.dark { rgb(0x1B3140) } else { rgb(0xBFDDEB) };
-    let pins: Vec<Element> = near
-        .iter()
-        .map(|id| {
-            let u = store.catalogue.user(*id);
-            let p = u.place.unwrap();
-            let on = sel == Some(*id);
-            let id = *id;
-            let color = if on { pal.beet } else { pal.primary };
-            rsx! {
-                Button { name: format!("Pin{id}"), Canvas.left: p.x * w - 18.0, Canvas.top: p.y * h - 36.0, width: 36.0, height: 36.0,
-                    content: icon_filled(Icon::Pin, 34.0, rgb(0xFFFFFF), Some(color)), automation_properties_name: u.name.clone(),
-                    on_click: move |_| selected.set(Some(id)) }
-            }
-        })
-        .collect();
-    let pins = crate::ui::keyed(pins);
-    let map = rsx! {
-        Border { name: "Map", corner_radius: 22.0, clip_to_bounds: true, background: land, min_height: 260.0,
-            {crate::icons::viewbox_of(rsx! {
-                Canvas { width: w, height: h,
-                    Ellipse { width: 220.0, height: 140.0, fill: park, Canvas.left: 330.0, Canvas.top: 220.0 }
-                    Rectangle { width: 120.0, height: 90.0, radius_x: 18.0, radius_y: 18.0, fill: park, Canvas.left: 60.0, Canvas.top: 40.0 }
-                    Path { data: path!("M-20 300 C120 260 200 340 320 300 C430 262 520 330 640 290"), stroke: water, stroke_thickness: 34.0, stroke_line_cap: PenLineCap::Round }
-                    Path { data: path!("M0 120 H600 M0 230 H600 M150 0 V400 M300 0 V400 M450 0 V400 M0 40 L600 380"), stroke: road, stroke_thickness: 10.0 }
-                    Path { data: path!("M0 340 H600 M80 0 V400 M520 0 V400"), stroke: road, stroke_thickness: 5.0 }
-                    // You are here.
-                    Ellipse { width: 44.0, height: 44.0, fill: mix(pal.accent, land, 0.6), Canvas.left: 278.0, Canvas.top: 188.0 }
-                    Ellipse { width: 18.0, height: 18.0, fill: pal.accent, stroke: rgb(0xFFFFFF), stroke_thickness: 3.0, Canvas.left: 291.0, Canvas.top: 201.0 }
-                    {pins}
-                }
-            }).stretch(Stretch::UniformToFill)}
-        }
-    };
-    let rows: Vec<Element> = near
-        .iter()
-        .map(|id| {
-            let u = store.catalogue.user(*id);
-            let id = *id;
-            let on = sel == Some(id);
-            let content = rsx! {
-                Grid { column_definitions: [auto(), star(1.0), auto()],
-                    {ui::avatar(&u.name, 44.0)}
-                    StackPanel { Grid.column: 1, margin: (12.0, 0.0), vertical_alignment: VerticalAlignment::Center,
-                        {ui::label(u.name.clone(), 15.0, pal.text, FontWeight::Bold)}
-                        {ui::label(format!("{} recipes · {}", store.catalogue.by_author(id).len(), u.bio), 13.0, pal.muted, FontWeight::Normal)}
-                    }
-                    TextBlock { Grid.column: 2, text: format!("{:.1} km", u.place.unwrap().km), font_family: fonts::heading(), font_weight: FontWeight::Bold,
-                        foreground: pal.primary, vertical_alignment: VerticalAlignment::Center }
-                }
-            };
-            button()
-                .name(format!("Near{id}"))
-                .content(content)
-                .horizontal_content_alignment(HorizontalAlignment::Stretch)
-                .padding(10.0)
-                .corner_radius(14.0)
-                .background(if on { pal.primary_soft } else { ferroui_base::media::Color::from_argb(0, 0, 0, 0) })
-                .automation_properties_name(u.name.clone())
-                .on_click(move |_| {
-                    selected.set(Some(id));
-                    store.open(Sheet::Profile(id));
-                })
-                .into()
-        })
-        .collect();
-    let rows = crate::ui::keyed(rows);
-    let list = rsx! { StackPanel { name: "NearList", spacing: 4.0, {rows} } };
-    let pad = if narrow { 16.0 } else { 28.0 };
-    let content = if narrow {
-        rsx! { StackPanel { spacing: 14.0, Border { height: 280.0, {map} } {list} } }
+    let open = use_signal(|| None::<usize>);
+    let shown = open.get();
+    let width = store.width.get() - if store.wide() { 120.0 } else { 0.0 };
+    // The centre of the pins, as Uno's starting position (the extent's centroid).
+    let (min_lng, max_lng) = CONTRIBUTORS.iter().fold((f64::MAX, f64::MIN), |(a, b), c| (a.min(c.2), b.max(c.2)));
+    let (min_y, max_y) = CONTRIBUTORS.iter().fold((f64::MAX, f64::MIN), |(a, b), c| (a.min(mercator_y(c.1)), b.max(mercator_y(c.1))));
+    let (cx, cy) = ((min_lng + max_lng) / 2.0 * SCALE, (min_y + max_y) / 2.0);
+    let height = 700.0;
+    let at = |lat: f64, lng: f64| (width / 2.0 + lng * SCALE - cx, height / 2.0 - (mercator_y(lat) - cy));
+    let (land, road, water) = if pal.dark {
+        (Color::from_rgb(0x2B, 0x2D, 0x31), Color::from_rgb(0x3D, 0x40, 0x45), Color::from_rgb(0x1E, 0x2A, 0x38))
     } else {
-        rsx! { Grid { column_definitions: [star(1.6), star(1.0)],
-            Border { margin: (0.0, 0.0, 14.0, 0.0), {map} }
-            Border { Grid.column: 1, {scroll(list)} } } }
+        (Color::from_rgb(0xEE, 0xEC, 0xE7), Color::from_rgb(0xFF, 0xFF, 0xFF), Color::from_rgb(0xAA, 0xD3, 0xDF))
     };
+    // A street plan: a grid turned like Montreal's, and the river to the south-east.
+    let mut streets: Vec<Element> = Vec::new();
+    let span = width.max(height) * 1.6;
+    for i in -12..=12 {
+        let o = i as f64 * 64.0;
+        let thick = if i % 4 == 0 { 6.0 } else { 3.0 };
+        for (x1, y1, x2, y2) in [(o - span, -span * 0.3 + o, o + span, span * 0.3 + o), (o + span * 0.3, -span, o - span * 0.3, span)] {
+            streets.push(
+                path()
+                    .data(Some(ui::geometry(&format!(
+                        "M{},{} L{},{}",
+                        width / 2.0 + x1,
+                        height / 2.0 + y1,
+                        width / 2.0 + x2,
+                        height / 2.0 + y2
+                    ))))
+                    .stroke(road)
+                    .stroke_thickness(thick)
+                    .into(),
+            );
+        }
+    }
+    let river = path()
+        .data(Some(ui::geometry(&format!(
+            "M{},{} C{},{} {},{} {},{} L{},{} L{},{} Z",
+            width / 2.0 + 40.0,
+            height,
+            width / 2.0 + 140.0,
+            height / 2.0 + 80.0,
+            width / 2.0 + 260.0,
+            height / 2.0 - 40.0,
+            width + 400.0,
+            height / 2.0 - 120.0,
+            width + 400.0,
+            height,
+            width / 2.0 + 40.0,
+            height
+        ))))
+        .fill(water);
+    streets.insert(0, river.into());
+    let streets = ui::keyed(streets);
+    let mut marks: Vec<Element> = Vec::new();
+    // The user's location: Uno puts it at the starting position.
+    marks.push(
+        image()
+            .source(images::other("location_circle"))
+            .width(24.0)
+            .height(24.0)
+            .set(Canvas::left_property(), width / 2.0 - 12.0)
+            .set(Canvas::top_property(), height / 2.0 - 12.0)
+            .into(),
+    );
+    for (i, (name, lat, lng, recipes)) in CONTRIBUTORS.iter().enumerate() {
+        let (x, y) = at(*lat, *lng);
+        let pin = button()
+            .name(format!("Pin{i}"))
+            .automation_properties_name(name.to_string())
+            .content(image().source(images::other("location_pin")).width(32.0).height(40.0).stretch(Stretch::Uniform))
+            .on_click(move |_| open.set(if open.get_untracked() == Some(i) { None } else { Some(i) }))
+            .set(Canvas::left_property(), x - 16.0)
+            .set(Canvas::top_property(), y - 40.0);
+        marks.push(pin.into());
+        if shown == Some(i) {
+            marks.push(rsx! {
+                Border { name: "Callout", background: Color::from_rgb(255, 255, 255), corner_radius: 8.0, padding: (12.0, 8.0), max_width: 140.0,
+                    box_shadow: shadow(0.0, 2.0, 6.0, Color::from_argb(60, 0, 0, 0)),
+                    Canvas.left: x - 60.0, Canvas.top: y - 100.0,
+                    StackPanel {
+                        TextBlock { text: name.to_string(), font_family: ui::roboto(), font_size: 14.0, foreground: Color::from_rgb(0, 0, 0) }
+                        TextBlock { text: format!("{recipes} recipes"), font_family: ui::roboto(), font_size: 12.0, foreground: Color::from_argb(97, 28, 27, 31) }
+                    }
+                }
+            });
+        }
+    }
+    let marks = ui::keyed(marks);
     rsx! {
-        Grid { row_definitions: [auto(), star(1.0)],
-            {top_bar(store, "Cooks near you", vec![])}
-            Border { Grid.row: 1, margin: (pad, 8.0, pad, pad), {if narrow { scroll(content) } else { content }} }
+        Grid { name: "MapPage", row_definitions: [auto(), star(1.0)],
+            {ui::nav_bar(store, NavStart::Back("Near me".into()), vec![])}
+            Grid { Grid.row: 1, background: land, clip_to_bounds: true,
+                Canvas { vertical_alignment: VerticalAlignment::Center, height, {streets} }
+                Canvas { vertical_alignment: VerticalAlignment::Center, height, {marks} }
+                Border { horizontal_alignment: HorizontalAlignment::Left, vertical_alignment: VerticalAlignment::Bottom, margin: 8.0, padding: (8.0, 4.0),
+                    corner_radius: 4.0, background: alpha(pal.surface, 200),
+                    {ui::line("Street plan preview: no map tiles in this build", Type::LabelSmall, pal.on_surface_medium())}
+                }
+            }
         }
     }
 }

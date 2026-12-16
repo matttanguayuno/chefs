@@ -1,85 +1,83 @@
-//! Notifications: All, Unread or Read, grouped Today, Yesterday and Older by calendar date.
+//! Uno's NotificationsPage, in the drawer: All / Unread / Read, grouped into Today, Yesterday
+//! and Older.
 
 use crate::icons::{icon, Icon};
-use crate::model::{group_notifications, ReadFilter};
-use crate::pages::{scroll, settings::sheet_header};
+use crate::model::{group_notifications, Notification, ReadFilter};
 use crate::store::use_store;
-use crate::ui::{self, Kind};
-use ferroui_base::layout::{HorizontalAlignment, VerticalAlignment};
-use ferroui_base::media::{Color, FontWeight};
+use crate::theme::Palette;
+use crate::ui::{self, NavStart, Type};
+use ferroui_base::layout::{HorizontalAlignment, Orientation, VerticalAlignment};
+use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
+
+pub const NO_NOTIFICATIONS: &str = "Notifications about your activity, updates, and community interactions will appear here. Stay tuned for recipe inspiration, comments, likes, and more as you engage with the community.";
+
+fn row(pal: Palette, n: &Notification) -> Element {
+    rsx! {
+        Border { background: if n.read { pal.surface } else { pal.surface_tint }, corner_radius: 4.0, padding: 16.0,
+            Grid { column_definitions: [auto(), star(1.0)], column_spacing: 16.0,
+                Border { vertical_alignment: VerticalAlignment::Center, {icon(Icon::NotificationsActive, pal.primary)} }
+                StackPanel { Grid.column: 1, spacing: 8.0, vertical_alignment: VerticalAlignment::Center,
+                    {ui::text(n.title.clone(), Type::TitleSmall, pal.on_surface)}
+                    {ui::text(n.description.clone(), Type::BodyMedium, pal.on_surface_medium())}
+                }
+            }
+        }
+    }
+}
 
 #[component(rerender)]
 pub fn Notifications() -> Element {
     let store = use_store();
     let pal = store.pal();
     let filter = use_signal(|| ReadFilter::All);
-    let f = filter.get();
-    let items = store.notifications.get();
-    let groups = group_notifications(&items, f, store.now);
-    let unread = store.unread();
-    let parts: Vec<(ReadFilter, String)> = ReadFilter::ALL.iter().map(|r| (*r, r.label().to_string())).collect();
-    let sections: Vec<Element> = groups
-        .into_iter()
-        .map(|(day, list)| {
-            let rows: Vec<Element> = list
-                .into_iter()
-                .map(|n| {
-                    let id = n.id;
-                    let time = if day == crate::model::DayGroup::Older { n.at.format("%-d %b").to_string() } else { n.at.format("%H:%M").to_string() };
-                    let content = rsx! {
-                        Grid { column_definitions: [auto(), star(1.0), auto()],
-                            Border { width: 40.0, height: 40.0, corner_radius: 20.0, background: if n.read { pal.sunken } else { pal.primary_soft },
-                                vertical_alignment: VerticalAlignment::Top,
-                                Border { horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Center,
-                                    {icon(Icon::Bell, 20.0, if n.read { pal.muted } else { pal.primary })} }
-                            }
-                            StackPanel { Grid.column: 1, margin: (12.0, 0.0), spacing: 2.0,
-                                {ui::label(n.title.clone(), 15.0, pal.text, if n.read { FontWeight::Medium } else { FontWeight::Bold })}
-                                {ui::body(n.text.clone(), 14.0, pal.muted)}
-                                {ui::label(time, 12.0, pal.muted, FontWeight::Normal)}
-                            }
-                            Border { Grid.column: 2, width: 10.0, height: 10.0, corner_radius: 5.0, vertical_alignment: VerticalAlignment::Top, margin: (0.0, 6.0, 0.0, 0.0),
-                                background: if n.read { Color::from_argb(0, 0, 0, 0) } else { pal.beet } }
-                        }
-                    };
-                    button()
-                        .name(format!("Notification{id}"))
-                        .content(content)
-                        .horizontal_content_alignment(HorizontalAlignment::Stretch)
-                        .padding(10.0)
-                        .corner_radius(14.0)
-                        .automation_properties_name(format!("{}{}", n.title, if n.read { "" } else { ", unread" }))
-                        .on_click(move |_| store.mark_read(id))
-                        .into()
-                })
-                .collect();
-            let rows = crate::ui::keyed(rows);
-            rsx! { StackPanel { name: format!("Group{}", day.label()), spacing: 4.0,
-                {ui::label(day.label(), 13.0, pal.primary, FontWeight::Bold)}
-                {rows} } }
-        })
-        .collect();
-    let sections = crate::ui::keyed(sections);
-    let body = if sections.is_empty() {
-        ui::empty_state(pal, Icon::Bell, "All caught up", match f {
-            ReadFilter::Unread => "You've read everything.",
-            _ => "Nothing here yet.",
-        })
+    let current = filter.get();
+    let items: Vec<Notification> = store.notifications.get().into_iter().filter(|n| current.keeps(n.read)).collect();
+    let body = if items.is_empty() {
+        let close = button()
+            .name("CloseEmpty")
+            .automation_properties_name("Close")
+            .content(rsx! {
+                StackPanel { orientation: Orientation::Horizontal, spacing: 8.0,
+                    {icon(Icon::Close, pal.on_secondary_container)}
+                    {ui::line("Close", Type::LabelLarge, pal.on_secondary_container).vertical_alignment(VerticalAlignment::Center)}
+                }
+            })
+            .background(pal.secondary_container)
+            .corner_radius(4.0)
+            .padding((16.0, 10.0, 24.0, 10.0))
+            .horizontal_alignment(HorizontalAlignment::Center)
+            .on_click(move |_| store.close_sheet());
+        ui::empty_state(store, "empty_notification", (72.0, 70.0), "No Notifications Yet", NO_NOTIFICATIONS, Some(close.into()))
     } else {
-        rsx! { StackPanel { spacing: 18.0, {sections} } }
-    };
-    rsx! {
-        Grid { row_definitions: [auto(), auto(), star(1.0)],
-            {sheet_header(store, "Notifications")}
-            Grid { Grid.row: 1, column_definitions: [star(1.0), auto()], margin: (24.0, 0.0, 16.0, 8.0),
-                {ui::tab_bar(pal, &parts, f, move |r| filter.set(r))}
-                Border { Grid.column: 1, vertical_alignment: VerticalAlignment::Top,
-                    {ui::button_el(pal, Kind::Quiet, "Mark all read", None, unread > 0, move || store.mark_all_read()).name("MarkAllRead")
-                        .min_height(36.0).padding((10.0, 6.0))} }
+        let groups: Vec<Element> = group_notifications(&items, store.now)
+            .into_iter()
+            .map(|(day, list)| {
+                let rows: Vec<Element> = list.iter().map(|n| row(pal, n)).collect();
+                let rows = ui::keyed(rows);
+                rsx! {
+                    StackPanel { spacing: 16.0, margin: (0.0, 16.0),
+                        {ui::text(day.label(), Type::LabelLarge, pal.on_surface)}
+                        StackPanel { spacing: 8.0, {rows} }
+                    }
+                }
+            })
+            .collect();
+        let groups = ui::keyed(groups);
+        rsx! {
+            ScrollViewer { horizontal_scroll_bar_visibility: ScrollBarVisibility::Disabled,
+                StackPanel { margin: (0.0, 16.0), {groups} }
             }
-            Border { Grid.row: 2, {scroll(rsx! { Border { margin: (14.0, 8.0, 14.0, 24.0), {body} } })} }
+        }
+    };
+    let tabs = ui::top_tabs(pal, &[(ReadFilter::All, "All"), (ReadFilter::Unread, "Unread"), (ReadFilter::Read, "Read")], current, move |f| filter.set(f));
+    rsx! {
+        Grid { name: "NotificationsPage", row_definitions: [auto(), star(1.0)],
+            {ui::nav_bar(store, NavStart::Close("Notifications".into()), vec![])}
+            Grid { Grid.row: 1, background: pal.background, margin: 16.0, row_definitions: [auto(), star(1.0)],
+                {tabs}
+                Border { Grid.row: 1, key: format!("{current:?}"), {body} }
+            }
         }
     }
 }
-

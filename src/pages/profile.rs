@@ -1,67 +1,78 @@
-//! A profile, the user's own or another cook's: counts, recipes, and Settings for one's own.
+//! Uno's ProfilePage, in the drawer: the picture, name and description, the three counts, and
+//! the user's recipes. Settings opens from it for the current user.
 
-use crate::fonts;
 use crate::icons::Icon;
-use crate::pages::{scroll, settings::sheet_header};
 use crate::store::{use_store, Sheet};
-use crate::ui::{self, Kind};
-use ferroui_base::layout::{HorizontalAlignment, VerticalAlignment};
-use ferroui_base::media::{FontWeight, TextAlignment};
+use crate::ui::{self, NavStart, Type};
+use ferroui_base::layout::HorizontalAlignment;
+use ferroui_base::media::TextAlignment;
+use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
+
+pub const NO_RECIPES: &str = "You haven't created any recipes yet. Share your culinary creativity with the community! Click on 'Create Recipe' to start sharing your own delicious dishes. Your recipe might be the next big hit!";
+
+fn count(pal: crate::theme::Palette, n: u32, label: &str) -> Element {
+    rsx! {
+        StackPanel { spacing: 4.0,
+            {ui::text(n.to_string(), Type::TitleMedium, pal.on_surface).text_alignment(TextAlignment::Center)}
+            {ui::text(label.to_string(), Type::BodySmall, pal.on_surface_medium()).text_alignment(TextAlignment::Center)}
+        }
+    }
+}
 
 #[component(rerender)]
 pub fn Profile(user: u32) -> Element {
     let store = use_store();
     let pal = store.pal();
-    let mine = store.me.with(|m| m.id) == user;
-    let u = store.catalogue.user(user);
-    let name = store.user_name(user);
-    let bio = u.bio.clone();
+    let _ = store.favourites.get();
+    let current = user == store.catalogue.current_user;
+    let u = store.user(user);
     let recipes = store.catalogue.by_author(user);
-    let count = |n: String, what: &str| {
-        let what = what.to_string();
-        rsx! { StackPanel { spacing: 2.0,
-            TextBlock { text: n, font_family: fonts::heading(), font_weight: FontWeight::ExtraBold, font_size: 22.0, foreground: pal.text,
-                horizontal_alignment: HorizontalAlignment::Center }
-            TextBlock { text: what, font_family: fonts::body(), font_size: 13.0, foreground: pal.muted, horizontal_alignment: HorizontalAlignment::Center } } }
+    let commands = if current { vec![ui::command(store, Icon::Settings, "Settings", move || store.open(Sheet::Settings))] } else { vec![] };
+    // The drawer's width, less the margins.
+    let width = {
+        let w = store.width.get();
+        let panel = if w >= crate::store::WIDE { w * if w > crate::store::WIDEST { 0.33 } else { 0.66 } } else { w };
+        panel - 32.0
     };
-    let favs = store.favourites.get().len();
-    let rows: Vec<Element> = recipes.iter().map(|id| ui::recipe_row(store, store.catalogue.recipe(*id))).collect();
-    let rows = crate::ui::keyed(rows);
-    let has_rows = !rows.is_empty();
-    let body = rsx! {
-        StackPanel { spacing: 18.0, margin: (24.0, 0.0, 24.0, 24.0),
-            StackPanel { spacing: 10.0, horizontal_alignment: HorizontalAlignment::Center,
-                Border { horizontal_alignment: HorizontalAlignment::Center, {ui::avatar(&name, 96.0)} }
-                TextBlock { name: "ProfileName", text: name.clone(), font_family: fonts::heading(), font_weight: FontWeight::ExtraBold, font_size: 24.0,
-                    foreground: pal.text, horizontal_alignment: HorizontalAlignment::Center }
-                TextBlock { text: bio, font_family: fonts::body(), font_size: 14.0, foreground: pal.muted, text_alignment: TextAlignment::Center,
-                    text_wrapping: ferroui_base::media::TextWrapping::Wrap, max_width: 320.0 }
-            }
-            Border { background: pal.sunken, corner_radius: 18.0, padding: 14.0,
-                UniformGrid { columns: 3,
-                    {count(recipes.len().to_string(), "Recipes")}
-                    {count(if mine { favs.to_string() } else { u.followers.to_string() }, if mine { "Favourites" } else { "Followers" })}
-                    {count(u.following.to_string(), "Following")}
-                }
-            }
-            if mine {
-                {ui::button_el(pal, Kind::Secondary, "Settings", Some(Icon::Gear), true, move || store.open(Sheet::Settings)).name("OpenSettings")
-                    .horizontal_alignment(HorizontalAlignment::Stretch)}
-            }
-            {ui::label(if mine { "Your recipes".to_string() } else { format!("Recipes by {}", name.split_whitespace().next().unwrap_or("")) }, 16.0, pal.text, FontWeight::Bold)}
-            if has_rows {
-                StackPanel { name: "ProfileRecipes", spacing: 6.0, {rows} }
-            } else {
-                Border { vertical_alignment: VerticalAlignment::Top,
-                    {ui::body(if mine { "You haven't shared a recipe yet." } else { "No recipes yet." }, 14.0, pal.muted)} }
-            }
-        }
+    let list = if recipes.is_empty() {
+        ui::empty_state(
+            store,
+            "empty_box",
+            (72.0, 72.0),
+            "No Recipes Created",
+            NO_RECIPES,
+            Some(ui::text_button(pal, "Create Recipe", Some(Icon::Add), || {}).into()),
+        )
+    } else {
+        let cards = recipes.iter().map(|&id| ui::recipe_card(store, store.catalogue.recipe(id))).collect();
+        rsx! { Border { margin: (16.0, 0.0, 16.0, 16.0), {ui::grid(cards, width, 155.0, 2, 10.0)} } }
     };
     rsx! {
-        Grid { row_definitions: [auto(), star(1.0)],
-            {sheet_header(store, if mine { "Your profile" } else { "Profile" })}
-            Border { Grid.row: 1, {scroll(body)} }
+        Grid { name: "ProfilePage", row_definitions: [auto(), star(1.0)],
+            {ui::nav_bar(store, NavStart::Close("Profile".into()), commands)}
+            ScrollViewer { Grid.row: 1, horizontal_scroll_bar_visibility: ScrollBarVisibility::Disabled,
+                StackPanel {
+                    Border { background: pal.surface, padding: 32.0,
+                        StackPanel { spacing: 24.0,
+                            StackPanel { spacing: 16.0,
+                                Border { horizontal_alignment: HorizontalAlignment::Center, {ui::person_picture(&u.image, 88.0)} }
+                                StackPanel { spacing: 4.0,
+                                    {ui::text(u.name.clone(), Type::TitleMedium, pal.on_surface).text_alignment(TextAlignment::Center)}
+                                    {ui::text(u.description.clone(), Type::BodySmall, pal.on_surface_medium()).text_alignment(TextAlignment::Center)}
+                                }
+                            }
+                            UniformGrid { columns: 3,
+                                {count(pal, u.recipes, "Recipes")}
+                                {count(pal, u.followers, "Followers")}
+                                {count(pal, u.following, "Following")}
+                            }
+                        }
+                    }
+                    {ui::text("My Recipes", Type::BodyLarge, pal.on_background).margin(16.0)}
+                    {list}
+                }
+            }
         }
     }
 }

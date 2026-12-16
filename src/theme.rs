@@ -1,5 +1,4 @@
-//! Ladle's palette: deep pine green, mustard accent, beet for favourites, a cool pale
-//! background, and a dark theme of its own.
+//! Uno Chefs' palette (Styles/ColorPaletteOverride.xaml and ChartBrushes.xaml), light and dark.
 
 use ferroui_base::media::Color;
 use ferroui_view::rgb;
@@ -7,62 +6,94 @@ use ferroui_view::rgb;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Palette {
     pub dark: bool,
-    pub background: Color,
-    pub surface: Color,
-    pub raised: Color,
-    pub sunken: Color,
-    pub border: Color,
-    pub text: Color,
-    pub muted: Color,
     pub primary: Color,
     pub on_primary: Color,
-    pub primary_soft: Color,
-    pub accent: Color,
-    pub on_accent: Color,
-    pub beet: Color,
-    pub beet_soft: Color,
-    pub scrim: Color,
+    pub background: Color,
+    pub on_background: Color,
+    pub surface: Color,
+    pub on_surface: Color,
+    pub on_surface_variant: Color,
+    pub surface_variant: Color,
+    pub surface_inverse: Color,
+    pub on_surface_inverse: Color,
+    pub surface_tint: Color,
+    pub secondary_container: Color,
+    pub on_secondary_container: Color,
+    pub outline: Color,
+    pub outline_variant: Color,
+    pub brand_black: Color,
+    pub protein: Color,
+    pub carbs: Color,
+    pub fat: Color,
+    pub track: Color,
 }
 
 pub const LIGHT: Palette = Palette {
     dark: false,
-    background: rgb(0xEEF3F1),
-    surface: rgb(0xFFFFFF),
-    raised: rgb(0xFFFFFF),
-    sunken: rgb(0xE2EAE6),
-    border: rgb(0xD3DDD8),
-    text: rgb(0x13221D),
-    muted: rgb(0x55665F),
-    primary: rgb(0x1F5C4A),
+    primary: rgb(0xED3F64),
     on_primary: rgb(0xFFFFFF),
-    primary_soft: rgb(0xD5E7DF),
-    accent: rgb(0xE0A526),
-    on_accent: rgb(0x2B1E00),
-    beet: rgb(0x9B2F55),
-    beet_soft: rgb(0xF5DDE5),
-    scrim: Color::from_argb(0x66, 0x0B, 0x16, 0x12),
+    background: rgb(0xF5F8FD),
+    on_background: rgb(0x1C1B1F),
+    surface: rgb(0xFFFFFF),
+    on_surface: rgb(0x1C1B1F),
+    on_surface_variant: rgb(0x5A3E3E),
+    surface_variant: rgb(0xFADDE3),
+    surface_inverse: rgb(0x313033),
+    on_surface_inverse: rgb(0xF4EFF4),
+    surface_tint: rgb(0xEDF0F6),
+    secondary_container: rgb(0xEEECDE),
+    on_secondary_container: rgb(0x1F182B),
+    outline: rgb(0x79747E),
+    outline_variant: rgb(0xC9C5D0),
+    brand_black: rgb(0x242424),
+    protein: rgb(0x159BFF),
+    carbs: rgb(0x7A67F8),
+    fat: rgb(0xF85977),
+    track: Color::from_argb(0x14, 0x1C, 0x1B, 0x1F),
 };
 
 pub const DARK: Palette = Palette {
     dark: true,
-    background: rgb(0x0E1613),
-    surface: rgb(0x17221E),
-    raised: rgb(0x1E2B26),
-    sunken: rgb(0x23322C),
-    border: rgb(0x2F3F38),
-    text: rgb(0xE7F0EC),
-    muted: rgb(0x9AABA4),
-    primary: rgb(0x74C4A3),
-    on_primary: rgb(0x05201A),
-    primary_soft: rgb(0x1F3B31),
-    accent: rgb(0xF0BE4A),
-    on_accent: rgb(0x2B1E00),
-    beet: rgb(0xE77FA4),
-    beet_soft: rgb(0x3D1F2B),
-    scrim: Color::from_argb(0x99, 0x00, 0x00, 0x00),
+    primary: rgb(0xFFA3B6),
+    on_primary: rgb(0x620015),
+    background: rgb(0x232528),
+    on_background: rgb(0xF5F8FD),
+    surface: rgb(0x0F1012),
+    on_surface: rgb(0xEBECF0),
+    on_surface_variant: rgb(0xC4C8CF),
+    surface_variant: rgb(0x494B4F),
+    surface_inverse: rgb(0xE3E4E7),
+    on_surface_inverse: rgb(0x191A1C),
+    surface_tint: rgb(0x444A55),
+    secondary_container: rgb(0x494636),
+    on_secondary_container: rgb(0xFFFCEE),
+    outline: rgb(0x92969C),
+    outline_variant: rgb(0x53565A),
+    brand_black: rgb(0x242424),
+    protein: rgb(0x159BFF),
+    carbs: rgb(0x7A67F8),
+    fat: rgb(0xF85977),
+    track: rgb(0x242629),
 };
 
-/// The theme the user picked in Settings.
+impl Palette {
+    /// Uno Material's "medium" emphasis: the colour at 64 %.
+    pub fn on_surface_medium(&self) -> Color {
+        alpha(self.on_surface, 163)
+    }
+    pub fn on_background_medium(&self) -> Color {
+        alpha(self.on_background, 163)
+    }
+    /// The drawer's scrim.
+    pub fn scrim(&self) -> Color {
+        Color::from_argb(0x66, 0, 0, 0)
+    }
+    pub fn transparent(&self) -> Color {
+        Color::from_argb(0, 0, 0, 0)
+    }
+}
+
+/// Settings' theme choice, as Uno's `AppTheme`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub enum ThemeChoice {
     #[default]
@@ -80,17 +111,6 @@ impl ThemeChoice {
             ThemeChoice::Dark => "Dark",
         }
     }
-}
-
-/// A colour from `#rrggbb` text in the catalogue.
-pub fn hex(text: &str) -> Color {
-    Color::parse(text).unwrap_or(rgb(0x888888))
-}
-
-/// `color` mixed toward `other` by `t` (0 to 1).
-pub fn mix(color: Color, other: Color, t: f64) -> Color {
-    let m = |a: u8, b: u8| (a as f64 + (b as f64 - a as f64) * t).round() as u8;
-    Color::from_rgb(m(color.r, other.r), m(color.g, other.g), m(color.b, other.b))
 }
 
 /// `color` with alpha `a` (0 to 255).
