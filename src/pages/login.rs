@@ -45,7 +45,7 @@ pub fn Login() -> Element {
                     content: ui::text("Remember me", Type::LabelMedium, pal.on_surface_variant) }
                 Border { Grid.column: 1, {ui::text_button(pal, "Forgot password?", None, || {})} }
             }
-            {ui::primary_button(pal, "Login", enabled, move || store.sign_in()).name("LoginButton").horizontal_alignment(HorizontalAlignment::Stretch)}
+            {ui::primary_button(pal, "Login", enabled, move || store.sign_in()).name("LoginButton").margin((0.0, -2.0, 0.0, 0.0)).horizontal_alignment(HorizontalAlignment::Stretch)}
         }
     };
     let providers = rsx! {

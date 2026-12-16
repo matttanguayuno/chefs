@@ -34,11 +34,10 @@ pub const PAGES: [(&str, &str, &str); 3] = [
 /// A FlipView arrow at the edge of the pages.
 fn arrow(pal: crate::theme::Palette, name: &str, back: bool, on: impl Fn() + 'static) -> Element {
     let chevron = path()
-        .data(if back { ferroui_view::path!("M7 1L2 6L7 11") } else { ferroui_view::path!("M1 1L6 6L1 11") })
-        .stroke(pal.on_surface)
-        .stroke_thickness(1.5)
-        .width(8.0)
-        .height(12.0)
+        .data(if back { ferroui_view::path!("M4 0L0 3.5L4 7Z") } else { ferroui_view::path!("M0 0L4 3.5L0 7Z") })
+        .fill(pal.on_surface_variant)
+        .width(4.0)
+        .height(7.0)
         .horizontal_alignment(HorizontalAlignment::Center)
         .vertical_alignment(VerticalAlignment::Center);
     button()
@@ -74,17 +73,17 @@ pub fn Welcome() -> Element {
         }
     };
     let (picture, title, description) = PAGES[at];
-    // WelcomeView: the picture (narrow only), then the logo, title and description, bottom-aligned
-    // in the FlipView (VerticalContentAlignment="Bottom").
+    // WelcomeView: the picture (narrow only), then the logo, title and description. The XAML says
+    // VerticalContentAlignment="Bottom", but the running original centres them on desktop.
     let view = rsx! {
-        StackPanel { spacing: 24.0, key: at.to_string(), vertical_alignment: if wide { VerticalAlignment::Bottom } else { VerticalAlignment::Top },
+        StackPanel { spacing: 24.0, key: at.to_string(), vertical_alignment: if wide { VerticalAlignment::Center } else { VerticalAlignment::Top },
             if !wide {
                 Image { source: images::welcome(picture), height: 270.0, stretch: Stretch::UniformToFill }
             }
             StackPanel { spacing: 24.0,
                 {ui::logo_with_icon(store)}
                 {ui::text(title, Type::TitleLarge, pal.on_surface).margin((32.0, 0.0)).horizontal_alignment(HorizontalAlignment::Center)}
-                {ui::text(description, Type::TitleMedium, pal.on_surface).margin((32.0, 0.0)).text_alignment(TextAlignment::Left)}
+                {ui::text(description, Type::TitleMedium, pal.on_surface).margin((32.0, 0.0)).text_alignment(TextAlignment::Center)}
             }
         }
     };
@@ -121,11 +120,15 @@ pub fn Welcome() -> Element {
             Border { Grid.row: 1, {controls} }
         }
     };
+    let half = store.width.get() / 2.0;
     if wide {
         rsx! {
             Grid { name: "WelcomePage", background: pal.surface, column_definitions: [star(1.0), star(1.0)],
                 Border { corner_radius: CornerRadius::new(0.0, 8.0, 8.0, 0.0), clip_to_bounds: true,
-                    Image { source: images::welcome(&format!("wide_{picture}")), stretch: Stretch::UniformToFill }
+                    // The original fills the width and shows the top of the 2:3 photo; FerroUI's
+                    // UniformToFill keeps the centre, so the size is given and the top aligned.
+                    Image { source: images::welcome(&format!("wide_{picture}")), stretch: Stretch::UniformToFill,
+                        width: half, height: half * 1.5, vertical_alignment: VerticalAlignment::Top, horizontal_alignment: HorizontalAlignment::Center }
                 }
                 Border { Grid.column: 1, {column} }
             }

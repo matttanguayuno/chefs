@@ -114,7 +114,7 @@ pub fn capture_if_asked(window: &Ref<Window>) {
     .into_iter()
     .map(|s| match s {
         "narrow" => (s, 400.0, 860.0),
-        "uno" => (s, 1010.0, 633.0),
+        "uno" => (s, 2560.0, 1372.0),
         _ => (s, 1280.0, 820.0),
     })
     .collect();

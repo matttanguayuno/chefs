@@ -22,7 +22,7 @@ fn tab_items(store: Store, current: Tab, rail: bool) -> Vec<Element> {
         .iter()
         .map(|&tab| {
             let b = ui::nav_item(pal, tab_icon(tab), tab.label(), tab == current, move || store.show_tab(tab)).padding((0.0, 12.0, 0.0, 16.0));
-            if rail { b.horizontal_alignment(HorizontalAlignment::Stretch).into() } else { b.horizontal_alignment(HorizontalAlignment::Stretch).into() }
+            if rail { b.horizontal_alignment(HorizontalAlignment::Stretch).vertical_alignment(VerticalAlignment::Center).into() } else { b.horizontal_alignment(HorizontalAlignment::Stretch).into() }
         })
         .collect();
     ui::keyed(items)
@@ -53,7 +53,7 @@ pub fn MainPage() -> Element {
         rsx! {
             Grid { column_definitions: [px(120.0), star(1.0)],
                 Border { name: "Rail", background: pal.surface,
-                    StackPanel { spacing: 24.0, vertical_alignment: VerticalAlignment::Center, {items} }
+                    UniformGrid { rows: 3, {items} }
                 }
                 Border { Grid.column: 1, {content} }
             }

@@ -34,9 +34,11 @@ pub fn cookbooks() -> Vec<Cookbook> {
     seed().cookbooks.clone()
 }
 
-/// The user's saved recipes, in Uno's order.
+/// The user's saved recipes, in catalogue order: Uno's mock filters Recipes.json by the saved
+/// list, so SavedRecipes.json's own order does not show.
 pub fn favourites() -> Vec<RecipeId> {
-    seed().favourites.clone()
+    let saved = &seed().favourites;
+    catalogue().recipes.iter().map(|r| r.id).filter(|id| saved.contains(id)).collect()
 }
 
 #[cfg(test)]

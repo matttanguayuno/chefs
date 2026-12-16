@@ -7,7 +7,7 @@ use crate::store::{use_store, Route, Store};
 use crate::theme::Palette;
 use crate::ui::{self, NavStart, Type};
 use ferroui_base::layout::{HorizontalAlignment, Orientation, VerticalAlignment};
-use ferroui_base::media::{FontFamily, TextAlignment};
+use ferroui_base::media::TextAlignment;
 use ferroui_base::CornerRadius;
 use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
@@ -203,16 +203,15 @@ fn nutrition(pal: Palette, r: &Recipe, wide: bool, width: f64) -> Element {
     let parts = [(pal.carbs, 0.0, 120.0), (pal.fat, 120.0, 240.0), (pal.protein, 240.0, 360.0)];
     let arcs: Vec<Element> = parts
         .iter()
-        .map(|&(color, a0, a1)| path().data(Some(ui::geometry(&ring_segment(75.0, 75.0, 75.0, 63.0, a0, a1)))).fill(color).into())
+        .map(|&(color, a0, a1)| path().data(Some(ui::geometry(&ring_segment(75.0, 75.0, 75.0, 66.0, a0, a1)))).fill(color).into())
         .collect();
     let arcs = ui::keyed(arcs);
     let canvas = rsx! { Canvas { width: 150.0, height: 150.0, {arcs} } };
     let donut = viewbox()
         .set(ferroui_controls::Viewbox::child_property(), canvas)
         .stretch(ferroui_base::media::Stretch::Uniform)
-        .height(140.0)
+        .height(120.0)
         .horizontal_alignment(HorizontalAlignment::Center);
-    let mono = FontFamily::parse("monospace").expect("font family");
     let bars: Vec<Element> = [
         (pal.protein, format!("Protein {}/{}g", n.protein, n.protein_base), n.protein / n.protein_base),
         (pal.carbs, format!("Carbs {}/{}g", n.carbs, n.carbs_base), n.carbs / n.carbs_base),
@@ -222,10 +221,10 @@ fn nutrition(pal: Palette, r: &Recipe, wide: bool, width: f64) -> Element {
     .map(|(color, label, share)| {
         let track = (width - if wide { 128.0 } else { 64.0 }).max(80.0);
         rsx! {
-            Grid { height: 26.0,
+            Grid { height: 21.0,
                 Border { background: pal.track }
                 Border { background: color, width: track * share, horizontal_alignment: HorizontalAlignment::Left }
-                TextBlock { text: label, font_family: mono.clone(), font_size: 14.0, foreground: pal.on_surface, vertical_alignment: VerticalAlignment::Center,
+                TextBlock { text: label, font_family: ui::roboto(), font_size: 12.0, foreground: pal.on_surface, vertical_alignment: VerticalAlignment::Center,
                     margin: (track * share + 6.0, 0.0, 0.0, 0.0) }
             }
         }
@@ -236,14 +235,14 @@ fn nutrition(pal: Palette, r: &Recipe, wide: bool, width: f64) -> Element {
         Border { margin: if wide { 40.0 } else { 16.0 }, padding: if wide { 24.0 } else { 16.0 }, background: pal.surface, corner_radius: 24.0,
             StackPanel { spacing: if wide { 24.0 } else { 5.0 },
                 {ui::text("Intake per serving", Type::TitleLarge, pal.on_background).text_alignment(TextAlignment::Center).horizontal_alignment(HorizontalAlignment::Center)}
-                Grid { height: 140.0, margin: (0.0, 8.0, 0.0, 0.0),
+                Grid { height: 120.0, margin: (0.0, 8.0, 0.0, 0.0),
                     {donut}
                     StackPanel { horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Center,
-                        TextBlock { text: r.calories_amount(), font_family: ui::roboto(), font_size: 22.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
-                        TextBlock { text: "Calories", font_family: ui::roboto(), font_size: 14.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
+                        TextBlock { text: r.calories_amount(), font_family: ui::roboto(), font_size: 20.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
+                        TextBlock { text: "Calories", font_family: ui::roboto(), font_size: 12.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
                     }
                 }
-                StackPanel { spacing: 24.0, margin: (0.0, 16.0, 0.0, 8.0), height: 120.0, {bars} }
+                StackPanel { spacing: 19.0, margin: (0.0, 16.0, 0.0, 8.0), {bars} }
             }
         }
     }

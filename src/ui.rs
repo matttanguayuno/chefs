@@ -70,12 +70,13 @@ impl Type {
 
 /// Wrapping text in a type style.
 pub fn text(content: impl Into<String>, style: Type, color: Color) -> El<TextBlock> {
-    let (size, line, weight) = style.metrics();
+    // The original sets Material line heights, but its desktop renderer draws text at the font's
+    // own line height, which is what the screenshots show; so the line height is left unset.
+    let (size, _line, weight) = style.metrics();
     text_block()
         .text(content.into())
         .font_family(roboto())
         .font_size(size)
-        .line_height(line)
         .font_weight(weight)
         .foreground(color)
         .text_wrapping(TextWrapping::Wrap)
@@ -161,7 +162,7 @@ fn named(b: El<Button>, content: &str) -> El<Button> {
 
 /// ChefsPrimaryButtonStyle: filled Primary, 4 corners, 59 high. Disabled as Material draws it.
 pub fn primary_button(pal: Palette, content: &str, enabled: bool, on: impl Fn() + 'static) -> El<Button> {
-    let (bg, fg) = if enabled { (pal.primary, pal.on_primary) } else { (alpha(pal.on_surface, 31), alpha(pal.on_surface, 97)) };
+    let (bg, fg) = if enabled { (pal.primary, pal.on_primary) } else { (alpha(pal.on_surface, 37), alpha(pal.on_surface, 28)) };
     named(button(), content)
         .content(label_with(None, content, fg))
         .background(bg)
@@ -174,8 +175,8 @@ pub fn primary_button(pal: Palette, content: &str, enabled: bool, on: impl Fn() 
 
 /// ChefsOutlinedButtonStyle: an Outline border and Primary text.
 pub fn outlined_button(pal: Palette, content: &str, enabled: bool, on: impl Fn() + 'static) -> El<Button> {
-    let fg = if enabled { pal.primary } else { alpha(pal.on_surface, 97) };
-    let border = if enabled { pal.outline } else { alpha(pal.on_surface, 31) };
+    let fg = if enabled { pal.primary } else { alpha(pal.on_surface, 28) };
+    let border = if enabled { pal.outline } else { alpha(pal.on_surface, 36) };
     named(button(), content)
         .content(label_with(None, content, fg))
         .border_brush(border)
@@ -299,7 +300,7 @@ pub fn nav_bar(store: Store, start: NavStart, commands: Vec<Element>) -> Element
                 .margin((16.0, 0.0, 0.0, 0.0))
                 .into(),
         ),
-        NavStart::Back(t) => (icon_button(icon(Icon::ArrowBack, fg), "Back", move || store.back()).margin((4.0, 0.0, 0.0, 0.0)).into(), nav_title(t, fg)),
+        NavStart::Back(t) => (icon_button(icon(Icon::ArrowBack, fg), "Back", move || store.back()).margin((8.0, 0.0, 0.0, 0.0)).into(), nav_title(t, fg)),
         NavStart::Close(t) => (icon_button(icon(Icon::Close, fg), "Close", move || store.back()).margin((4.0, 0.0, 0.0, 0.0)).into(), nav_title(t, fg)),
     };
     let commands = keyed(commands);
@@ -313,12 +314,12 @@ pub fn nav_bar(store: Store, start: NavStart, commands: Vec<Element>) -> Element
 }
 
 fn nav_title(t: String, fg: Color) -> Element {
-    line(t, Type::TitleLarge, fg).font_size(24.0).line_height(32.0).margin((16.0, 0.0, 16.0, 0.0)).into()
+    line(t, Type::TitleLarge, fg).font_size(24.0).margin((24.0, 0.0, 16.0, 0.0)).into()
 }
 
 /// A command of the navigation bar.
 pub fn command(store: Store, glyph_icon: Icon, name: &str, on: impl Fn() + 'static) -> Element {
-    icon_button(icon(glyph_icon, store.pal().on_surface_inverse), name, on).into()
+    icon_button(crate::icons::glyph(glyph_icon, 16.0, store.pal().on_surface_inverse), name, on).into()
 }
 
 /// Uno Toolkit's TopTabBarStyle: equal tabs, Primary text and underline on the selected one.
@@ -367,7 +368,7 @@ pub fn nav_item(pal: Palette, glyph_icon: Icon, content: &str, selected: bool, o
                 {icon(glyph_icon, if selected { pal.on_secondary_container } else { pal.on_surface_variant })}
             }
             {line(content.to_string(), Type::LabelMedium, if selected { pal.on_surface } else { fg })
-                .font_weight(if selected { FontWeight::Bold } else { FontWeight::Medium })
+                .font_weight(FontWeight::Normal)
                 .horizontal_alignment(HorizontalAlignment::Center)}
         }
     };
@@ -543,7 +544,7 @@ pub fn text_field(pal: Palette, value: Signal<String>, placeholder: &str, leadin
         .name(placeholder.chars().filter(|c| c.is_alphanumeric()).collect::<String>())
         .automation_properties_name(placeholder.to_string());
     match leading {
-        Some((i, c)) => field.inner_left_content(border().margin((20.0, 0.0, 4.0, 0.0)).vertical_alignment(VerticalAlignment::Center).child(icon(i, c))),
+        Some((i, c)) => field.inner_left_content(border().margin((21.0, 0.0, 5.0, 0.0)).vertical_alignment(VerticalAlignment::Center).child(icon(i, c))),
         None => field,
     }
 }
