@@ -14,6 +14,7 @@ ferroui-base = "=0.6.0"
 ferroui-controls = "=0.6.0"
 ferroui-view = { version = "=0.6.0", features = ["desktop"] }
 ferroui-themes-fluent = "=0.6.0"
+ferroui-desktop = "=0.6.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

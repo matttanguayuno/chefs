@@ -800,6 +800,7 @@ version = "0.1.0"
 dependencies = [
  "ferroui-base",
  "ferroui-controls",
+ "ferroui-desktop",
  "ferroui-themes-fluent",
  "ferroui-view",
  "serde",
