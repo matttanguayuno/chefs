@@ -1,0 +1,2629 @@
+{
+ "categories": [
+  {
+   "id": 1,
+   "name": "Breakfast",
+   "color": "#E0A526"
+  },
+  {
+   "id": 2,
+   "name": "Soups",
+   "color": "#C8553D"
+  },
+  {
+   "id": 3,
+   "name": "Salads",
+   "color": "#5C9E5A"
+  },
+  {
+   "id": 4,
+   "name": "Mains",
+   "color": "#1F5C4A"
+  },
+  {
+   "id": 5,
+   "name": "Pasta & Grains",
+   "color": "#D98E3F"
+  },
+  {
+   "id": 6,
+   "name": "Baking",
+   "color": "#A8743F"
+  },
+  {
+   "id": 7,
+   "name": "Desserts",
+   "color": "#9B2F55"
+  },
+  {
+   "id": 8,
+   "name": "Drinks",
+   "color": "#3C7FA8"
+  }
+ ],
+ "users": [
+  {
+   "id": 1,
+   "name": "Robin Ashby",
+   "bio": "Home cook, weekday dinners and slow Sundays",
+   "email": "robin@ladle.example",
+   "phone": "",
+   "followers": 312,
+   "following": 87,
+   "place": null
+  },
+  {
+   "id": 2,
+   "name": "Mara Okafor",
+   "bio": "West African flavours, big pots, bigger tables",
+   "email": "mara@ladle.example",
+   "phone": "",
+   "followers": 2840,
+   "following": 190,
+   "place": {
+    "x": 0.22,
+    "y": 0.35,
+    "km": 1.2
+   }
+  },
+  {
+   "id": 3,
+   "name": "Theo Lindqvist",
+   "bio": "Bread, buns and anything with cardamom",
+   "email": "theo@ladle.example",
+   "phone": "",
+   "followers": 1975,
+   "following": 233,
+   "place": {
+    "x": 0.68,
+    "y": 0.28,
+    "km": 2.8
+   }
+  },
+  {
+   "id": 4,
+   "name": "Priya Raman",
+   "bio": "Quick vegetarian food that still feels like a treat",
+   "email": "priya@ladle.example",
+   "phone": "",
+   "followers": 3410,
+   "following": 145,
+   "place": {
+    "x": 0.4,
+    "y": 0.62,
+    "km": 0.6
+   }
+  },
+  {
+   "id": 5,
+   "name": "Jules Moreau",
+   "bio": "Bistro classics, done properly",
+   "email": "jules@ladle.example",
+   "phone": "",
+   "followers": 1622,
+   "following": 98,
+   "place": {
+    "x": 0.8,
+    "y": 0.7,
+    "km": 3.9
+   }
+  },
+  {
+   "id": 6,
+   "name": "Ana Ferreira",
+   "bio": "Soups and stews, all year",
+   "email": "ana@ladle.example",
+   "phone": "",
+   "followers": 905,
+   "following": 61,
+   "place": {
+    "x": 0.15,
+    "y": 0.78,
+    "km": 4.4
+   }
+  },
+  {
+   "id": 7,
+   "name": "Kenji Arai",
+   "bio": "Noodles, rice, and things in bowls",
+   "email": "kenji@ladle.example",
+   "phone": "",
+   "followers": 2210,
+   "following": 302,
+   "place": {
+    "x": 0.58,
+    "y": 0.45,
+    "km": 1.7
+   }
+  },
+  {
+   "id": 8,
+   "name": "Sol Navarro",
+   "bio": "Desserts with less sugar and more fruit",
+   "email": "sol@ladle.example",
+   "phone": "",
+   "followers": 1340,
+   "following": 120,
+   "place": {
+    "x": 0.33,
+    "y": 0.18,
+    "km": 2.1
+   }
+  }
+ ],
+ "recipes": [
+  {
+   "id": 1,
+   "name": "Green Shakshuka",
+   "category": 1,
+   "author": 4,
+   "minutes": 25,
+   "difficulty": 0,
+   "serves": 2,
+   "calories": 380,
+   "date": "2026-11-30",
+   "colors": [
+    "#4F8A3C",
+    "#F2C94C",
+    "#E9E4D4"
+   ],
+   "trending": true,
+   "popularity": 88,
+   "ingredients": [
+    {
+     "name": "Eggs",
+     "quantity": "4"
+    },
+    {
+     "name": "Spinach",
+     "quantity": "200 g"
+    },
+    {
+     "name": "Leek",
+     "quantity": "1"
+    },
+    {
+     "name": "Feta",
+     "quantity": "80 g"
+    },
+    {
+     "name": "Green chilli",
+     "quantity": "1"
+    },
+    {
+     "name": "Cumin",
+     "quantity": "1 tsp"
+    },
+    {
+     "name": "Olive oil",
+     "quantity": "2 tbsp"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Soften the leek",
+     "description": "Slice the leek thin and cook it in the oil over medium heat until soft and sweet, about 6 minutes.",
+     "minutes": 6,
+     "cookware": [
+      "Skillet"
+     ],
+     "ingredients": [
+      "Leek",
+      "Olive oil"
+     ]
+    },
+    {
+     "title": "Wilt the greens",
+     "description": "Add cumin and chilli for a minute, then the spinach a handful at a time until it collapses.",
+     "minutes": 4,
+     "cookware": [
+      "Skillet",
+      "Spatula"
+     ],
+     "ingredients": [
+      "Spinach",
+      "Cumin",
+      "Green chilli"
+     ]
+    },
+    {
+     "title": "Cook the eggs",
+     "description": "Make four wells, crack in the eggs, cover and cook until the whites set, 6 to 8 minutes. Crumble the feta over.",
+     "minutes": 8,
+     "cookware": [
+      "Skillet",
+      "Lid"
+     ],
+     "ingredients": [
+      "Eggs",
+      "Feta"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 22,
+    "carbs": 14,
+    "fat": 26
+   },
+   "reviews": [
+    {
+     "author": 2,
+     "days_ago": 1,
+     "text": "Made it twice this week. The leek is the secret.",
+     "likes": [
+      3,
+      5,
+      7
+     ],
+     "dislikes": []
+    },
+    {
+     "author": 5,
+     "days_ago": 9,
+     "text": "Added a spoon of yoghurt on top, lovely.",
+     "likes": [
+      4
+     ],
+     "dislikes": []
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Cardamom Overnight Oats",
+   "category": 1,
+   "author": 3,
+   "minutes": 10,
+   "difficulty": 0,
+   "serves": 1,
+   "calories": 320,
+   "date": "2026-12-10",
+   "colors": [
+    "#D9C3A0",
+    "#7A5C3E",
+    "#B23A48"
+   ],
+   "trending": false,
+   "popularity": 40,
+   "ingredients": [
+    {
+     "name": "Rolled oats",
+     "quantity": "60 g"
+    },
+    {
+     "name": "Milk",
+     "quantity": "150 ml"
+    },
+    {
+     "name": "Yoghurt",
+     "quantity": "3 tbsp"
+    },
+    {
+     "name": "Cardamom",
+     "quantity": "2 pods"
+    },
+    {
+     "name": "Honey",
+     "quantity": "1 tsp"
+    },
+    {
+     "name": "Raspberries",
+     "quantity": "a handful"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Mix",
+     "description": "Crush the cardamom seeds and stir them into the oats, milk, yoghurt and honey.",
+     "minutes": 3,
+     "cookware": [
+      "Jar",
+      "Spoon"
+     ],
+     "ingredients": [
+      "Rolled oats",
+      "Milk",
+      "Yoghurt",
+      "Cardamom",
+      "Honey"
+     ]
+    },
+    {
+     "title": "Rest",
+     "description": "Cover and leave in the fridge overnight, or at least four hours.",
+     "minutes": 5,
+     "cookware": [
+      "Jar"
+     ],
+     "ingredients": []
+    },
+    {
+     "title": "Finish",
+     "description": "Loosen with a splash of milk and top with the raspberries.",
+     "minutes": 2,
+     "cookware": [
+      "Spoon"
+     ],
+     "ingredients": [
+      "Raspberries"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 12,
+    "carbs": 48,
+    "fat": 8
+   },
+   "reviews": []
+  },
+  {
+   "id": 3,
+   "name": "Buttermilk Pancakes",
+   "category": 1,
+   "author": 5,
+   "minutes": 30,
+   "difficulty": 1,
+   "serves": 4,
+   "calories": 450,
+   "date": "2026-10-02",
+   "colors": [
+    "#E3A857",
+    "#6B3E1F",
+    "#F4EAD5"
+   ],
+   "trending": true,
+   "popularity": 95,
+   "ingredients": [
+    {
+     "name": "Flour",
+     "quantity": "250 g"
+    },
+    {
+     "name": "Buttermilk",
+     "quantity": "350 ml"
+    },
+    {
+     "name": "Eggs",
+     "quantity": "2"
+    },
+    {
+     "name": "Butter",
+     "quantity": "40 g"
+    },
+    {
+     "name": "Baking powder",
+     "quantity": "2 tsp"
+    },
+    {
+     "name": "Sugar",
+     "quantity": "1 tbsp"
+    },
+    {
+     "name": "Salt",
+     "quantity": "a pinch"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Dry mix",
+     "description": "Whisk the flour, baking powder, sugar and salt in a large bowl.",
+     "minutes": 3,
+     "cookware": [
+      "Bowl",
+      "Whisk"
+     ],
+     "ingredients": [
+      "Flour",
+      "Baking powder",
+      "Sugar",
+      "Salt"
+     ]
+    },
+    {
+     "title": "Wet mix",
+     "description": "Melt the butter. Beat it with the buttermilk and eggs, then fold into the dry mix. A few lumps are fine.",
+     "minutes": 5,
+     "cookware": [
+      "Bowl",
+      "Whisk"
+     ],
+     "ingredients": [
+      "Buttermilk",
+      "Eggs",
+      "Butter"
+     ]
+    },
+    {
+     "title": "Fry",
+     "description": "Cook ladlefuls on a medium pan until bubbles break the surface, flip, and cook one more minute.",
+     "minutes": 20,
+     "cookware": [
+      "Frying pan",
+      "Ladle",
+      "Spatula"
+     ],
+     "ingredients": []
+    }
+   ],
+   "nutrition": {
+    "protein": 11,
+    "carbs": 58,
+    "fat": 16
+   },
+   "reviews": [
+    {
+     "author": 1,
+     "days_ago": 3,
+     "text": "Fluffiest I've managed. Don't overmix!",
+     "likes": [
+      2,
+      4
+     ],
+     "dislikes": []
+    },
+    {
+     "author": 8,
+     "days_ago": 20,
+     "text": "Good base. I halved the sugar.",
+     "likes": [],
+     "dislikes": []
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Roasted Tomato Soup",
+   "category": 2,
+   "author": 6,
+   "minutes": 50,
+   "difficulty": 0,
+   "serves": 4,
+   "calories": 210,
+   "date": "2026-11-12",
+   "colors": [
+    "#C8553D",
+    "#F2A65A",
+    "#FFF1E0"
+   ],
+   "trending": true,
+   "popularity": 72,
+   "ingredients": [
+    {
+     "name": "Tomatoes",
+     "quantity": "1 kg"
+    },
+    {
+     "name": "Red onion",
+     "quantity": "1"
+    },
+    {
+     "name": "Garlic",
+     "quantity": "4 cloves"
+    },
+    {
+     "name": "Stock",
+     "quantity": "500 ml"
+    },
+    {
+     "name": "Basil",
+     "quantity": "a bunch"
+    },
+    {
+     "name": "Olive oil",
+     "quantity": "3 tbsp"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Roast",
+     "description": "Halve the tomatoes and onion, add the garlic, oil and salt, and roast at 200 °C for 35 minutes.",
+     "minutes": 35,
+     "cookware": [
+      "Roasting tray",
+      "Oven"
+     ],
+     "ingredients": [
+      "Tomatoes",
+      "Red onion",
+      "Garlic",
+      "Olive oil"
+     ]
+    },
+    {
+     "title": "Blend",
+     "description": "Tip everything into a pot with the stock and basil and blend until smooth.",
+     "minutes": 8,
+     "cookware": [
+      "Pot",
+      "Blender"
+     ],
+     "ingredients": [
+      "Stock",
+      "Basil"
+     ]
+    },
+    {
+     "title": "Season",
+     "description": "Warm through and season to taste.",
+     "minutes": 5,
+     "cookware": [
+      "Pot",
+      "Ladle"
+     ],
+     "ingredients": []
+    }
+   ],
+   "nutrition": {
+    "protein": 5,
+    "carbs": 22,
+    "fat": 11
+   },
+   "reviews": [
+    {
+     "author": 4,
+     "days_ago": 2,
+     "text": "Roasting makes all the difference.",
+     "likes": [
+      6
+     ],
+     "dislikes": []
+    },
+    {
+     "author": 7,
+     "days_ago": 5,
+     "text": "Swirled in some chilli oil.",
+     "likes": [
+      2
+     ],
+     "dislikes": []
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Red Lentil Soup",
+   "category": 2,
+   "author": 2,
+   "minutes": 35,
+   "difficulty": 0,
+   "serves": 4,
+   "calories": 290,
+   "date": "2026-12-04",
+   "colors": [
+    "#E07A2E",
+    "#8C3B1E",
+    "#F6D7A7"
+   ],
+   "trending": false,
+   "popularity": 64,
+   "ingredients": [
+    {
+     "name": "Red lentils",
+     "quantity": "250 g"
+    },
+    {
+     "name": "Onion",
+     "quantity": "1"
+    },
+    {
+     "name": "Carrot",
+     "quantity": "2"
+    },
+    {
+     "name": "Ginger",
+     "quantity": "a thumb"
+    },
+    {
+     "name": "Coconut milk",
+     "quantity": "200 ml"
+    },
+    {
+     "name": "Stock",
+     "quantity": "1 l"
+    },
+    {
+     "name": "Lime",
+     "quantity": "1"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Base",
+     "description": "Cook the chopped onion, carrot and ginger in a little oil until soft.",
+     "minutes": 8,
+     "cookware": [
+      "Pot"
+     ],
+     "ingredients": [
+      "Onion",
+      "Carrot",
+      "Ginger"
+     ]
+    },
+    {
+     "title": "Simmer",
+     "description": "Add the rinsed lentils and stock and simmer until the lentils fall apart, about 20 minutes.",
+     "minutes": 20,
+     "cookware": [
+      "Pot",
+      "Spoon"
+     ],
+     "ingredients": [
+      "Red lentils",
+      "Stock"
+     ]
+    },
+    {
+     "title": "Finish",
+     "description": "Stir in the coconut milk, blend half, and finish with lime juice.",
+     "minutes": 7,
+     "cookware": [
+      "Blender",
+      "Ladle"
+     ],
+     "ingredients": [
+      "Coconut milk",
+      "Lime"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 16,
+    "carbs": 40,
+    "fat": 9
+   },
+   "reviews": [
+    {
+     "author": 6,
+     "days_ago": 4,
+     "text": "Cheap, quick and so warming.",
+     "likes": [
+      3,
+      4
+     ],
+     "dislikes": []
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Chicken & Barley Broth",
+   "category": 2,
+   "author": 6,
+   "minutes": 90,
+   "difficulty": 1,
+   "serves": 6,
+   "calories": 340,
+   "date": "2026-09-14",
+   "colors": [
+    "#C9A86A",
+    "#5F7F3B",
+    "#F3E7CF"
+   ],
+   "trending": false,
+   "popularity": 35,
+   "ingredients": [
+    {
+     "name": "Chicken thighs",
+     "quantity": "6"
+    },
+    {
+     "name": "Pearl barley",
+     "quantity": "150 g"
+    },
+    {
+     "name": "Celery",
+     "quantity": "2 sticks"
+    },
+    {
+     "name": "Carrot",
+     "quantity": "2"
+    },
+    {
+     "name": "Thyme",
+     "quantity": "4 sprigs"
+    },
+    {
+     "name": "Bay leaf",
+     "quantity": "2"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Poach",
+     "description": "Cover the chicken with 2 l of water, add bay and thyme, and simmer for 40 minutes.",
+     "minutes": 40,
+     "cookware": [
+      "Stock pot"
+     ],
+     "ingredients": [
+      "Chicken thighs",
+      "Thyme",
+      "Bay leaf"
+     ]
+    },
+    {
+     "title": "Barley",
+     "description": "Lift out the chicken. Add the barley and vegetables to the broth and simmer 35 minutes.",
+     "minutes": 35,
+     "cookware": [
+      "Stock pot",
+      "Knife"
+     ],
+     "ingredients": [
+      "Pearl barley",
+      "Celery",
+      "Carrot"
+     ]
+    },
+    {
+     "title": "Shred",
+     "description": "Shred the chicken, return it to the pot and season.",
+     "minutes": 15,
+     "cookware": [
+      "Forks",
+      "Ladle"
+     ],
+     "ingredients": []
+    }
+   ],
+   "nutrition": {
+    "protein": 31,
+    "carbs": 30,
+    "fat": 12
+   },
+   "reviews": []
+  },
+  {
+   "id": 7,
+   "name": "Charred Corn Salad",
+   "category": 3,
+   "author": 4,
+   "minutes": 20,
+   "difficulty": 0,
+   "serves": 2,
+   "calories": 260,
+   "date": "2026-12-12",
+   "colors": [
+    "#F2C94C",
+    "#5C9E5A",
+    "#E4572E"
+   ],
+   "trending": true,
+   "popularity": 58,
+   "ingredients": [
+    {
+     "name": "Corn cobs",
+     "quantity": "2"
+    },
+    {
+     "name": "Cherry tomatoes",
+     "quantity": "200 g"
+    },
+    {
+     "name": "Red onion",
+     "quantity": "half"
+    },
+    {
+     "name": "Coriander",
+     "quantity": "a bunch"
+    },
+    {
+     "name": "Lime",
+     "quantity": "1"
+    },
+    {
+     "name": "Chilli flakes",
+     "quantity": "a pinch"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Char",
+     "description": "Char the corn in a dry pan or on a grill until blackened in spots, then slice off the kernels.",
+     "minutes": 10,
+     "cookware": [
+      "Grill pan",
+      "Knife"
+     ],
+     "ingredients": [
+      "Corn cobs"
+     ]
+    },
+    {
+     "title": "Toss",
+     "description": "Toss with the halved tomatoes, sliced onion and coriander.",
+     "minutes": 6,
+     "cookware": [
+      "Bowl"
+     ],
+     "ingredients": [
+      "Cherry tomatoes",
+      "Red onion",
+      "Coriander"
+     ]
+    },
+    {
+     "title": "Dress",
+     "description": "Dress with lime, chilli and salt.",
+     "minutes": 4,
+     "cookware": [
+      "Spoon"
+     ],
+     "ingredients": [
+      "Lime",
+      "Chilli flakes"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 7,
+    "carbs": 38,
+    "fat": 9
+   },
+   "reviews": []
+  },
+  {
+   "id": 8,
+   "name": "Fennel, Orange & Olive Salad",
+   "category": 3,
+   "author": 5,
+   "minutes": 15,
+   "difficulty": 0,
+   "serves": 2,
+   "calories": 180,
+   "date": "2026-08-20",
+   "colors": [
+    "#F29E4C",
+    "#C5D86D",
+    "#2E2A24"
+   ],
+   "trending": false,
+   "popularity": 22,
+   "ingredients": [
+    {
+     "name": "Fennel",
+     "quantity": "1 bulb"
+    },
+    {
+     "name": "Oranges",
+     "quantity": "2"
+    },
+    {
+     "name": "Black olives",
+     "quantity": "60 g"
+    },
+    {
+     "name": "Olive oil",
+     "quantity": "2 tbsp"
+    },
+    {
+     "name": "Mint",
+     "quantity": "a few leaves"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Shave",
+     "description": "Slice the fennel as thin as you can.",
+     "minutes": 5,
+     "cookware": [
+      "Mandoline",
+      "Bowl"
+     ],
+     "ingredients": [
+      "Fennel"
+     ]
+    },
+    {
+     "title": "Segment",
+     "description": "Peel and slice the oranges into rounds, catching the juice.",
+     "minutes": 6,
+     "cookware": [
+      "Knife",
+      "Board"
+     ],
+     "ingredients": [
+      "Oranges"
+     ]
+    },
+    {
+     "title": "Plate",
+     "description": "Layer everything, spoon over the juice and oil, scatter olives and mint.",
+     "minutes": 4,
+     "cookware": [
+      "Platter"
+     ],
+     "ingredients": [
+      "Black olives",
+      "Olive oil",
+      "Mint"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 3,
+    "carbs": 20,
+    "fat": 10
+   },
+   "reviews": []
+  },
+  {
+   "id": 9,
+   "name": "Warm Farro & Squash Salad",
+   "category": 3,
+   "author": 1,
+   "minutes": 45,
+   "difficulty": 1,
+   "serves": 4,
+   "calories": 410,
+   "date": "2026-11-25",
+   "colors": [
+    "#E08E2B",
+    "#6B8F3E",
+    "#8B5E3C"
+   ],
+   "trending": false,
+   "popularity": 30,
+   "ingredients": [
+    {
+     "name": "Farro",
+     "quantity": "200 g"
+    },
+    {
+     "name": "Butternut squash",
+     "quantity": "1 small"
+    },
+    {
+     "name": "Kale",
+     "quantity": "100 g"
+    },
+    {
+     "name": "Goat cheese",
+     "quantity": "100 g"
+    },
+    {
+     "name": "Pumpkin seeds",
+     "quantity": "30 g"
+    },
+    {
+     "name": "Maple syrup",
+     "quantity": "1 tbsp"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Roast squash",
+     "description": "Cube the squash, toss with oil and maple, and roast at 210 °C for 30 minutes.",
+     "minutes": 30,
+     "cookware": [
+      "Roasting tray",
+      "Oven"
+     ],
+     "ingredients": [
+      "Butternut squash",
+      "Maple syrup"
+     ]
+    },
+    {
+     "title": "Cook farro",
+     "description": "Boil the farro in salted water until tender, about 25 minutes, and drain.",
+     "minutes": 25,
+     "cookware": [
+      "Pot",
+      "Sieve"
+     ],
+     "ingredients": [
+      "Farro"
+     ]
+    },
+    {
+     "title": "Combine",
+     "description": "Massage the kale with a little oil, then toss with farro, squash, goat cheese and seeds.",
+     "minutes": 6,
+     "cookware": [
+      "Bowl"
+     ],
+     "ingredients": [
+      "Kale",
+      "Goat cheese",
+      "Pumpkin seeds"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 14,
+    "carbs": 55,
+    "fat": 15
+   },
+   "reviews": []
+  },
+  {
+   "id": 10,
+   "name": "Braised Short Ribs",
+   "category": 4,
+   "author": 5,
+   "minutes": 200,
+   "difficulty": 2,
+   "serves": 4,
+   "calories": 720,
+   "date": "2026-10-28",
+   "colors": [
+    "#5B2A1E",
+    "#A4462E",
+    "#D9B48F"
+   ],
+   "trending": true,
+   "popularity": 91,
+   "ingredients": [
+    {
+     "name": "Short ribs",
+     "quantity": "1.5 kg"
+    },
+    {
+     "name": "Red wine",
+     "quantity": "500 ml"
+    },
+    {
+     "name": "Onion",
+     "quantity": "2"
+    },
+    {
+     "name": "Carrot",
+     "quantity": "2"
+    },
+    {
+     "name": "Tomato paste",
+     "quantity": "2 tbsp"
+    },
+    {
+     "name": "Stock",
+     "quantity": "500 ml"
+    },
+    {
+     "name": "Rosemary",
+     "quantity": "2 sprigs"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Sear",
+     "description": "Season the ribs and brown them hard on every side in a heavy pot. Set aside.",
+     "minutes": 15,
+     "cookware": [
+      "Dutch oven",
+      "Tongs"
+     ],
+     "ingredients": [
+      "Short ribs"
+     ]
+    },
+    {
+     "title": "Build",
+     "description": "Soften the vegetables, stir in the tomato paste, then deglaze with the wine and reduce by half.",
+     "minutes": 20,
+     "cookware": [
+      "Dutch oven",
+      "Wooden spoon"
+     ],
+     "ingredients": [
+      "Onion",
+      "Carrot",
+      "Tomato paste",
+      "Red wine"
+     ]
+    },
+    {
+     "title": "Braise",
+     "description": "Return the ribs, add stock and rosemary, cover and braise at 160 °C for 2½ hours.",
+     "minutes": 150,
+     "cookware": [
+      "Oven",
+      "Lid"
+     ],
+     "ingredients": [
+      "Stock",
+      "Rosemary"
+     ]
+    },
+    {
+     "title": "Reduce",
+     "description": "Lift out the ribs and boil the sauce until glossy.",
+     "minutes": 15,
+     "cookware": [
+      "Pot"
+     ],
+     "ingredients": []
+    }
+   ],
+   "nutrition": {
+    "protein": 48,
+    "carbs": 14,
+    "fat": 52
+   },
+   "reviews": [
+    {
+     "author": 2,
+     "days_ago": 6,
+     "text": "Worth every minute. Made it for my mum's birthday.",
+     "likes": [
+      3,
+      4,
+      6
+     ],
+     "dislikes": []
+    },
+    {
+     "author": 7,
+     "days_ago": 12,
+     "text": "Sauce was a bit thin, reduce longer than you think.",
+     "likes": [
+      5
+     ],
+     "dislikes": [
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Jollof Rice",
+   "category": 4,
+   "author": 2,
+   "minutes": 60,
+   "difficulty": 1,
+   "serves": 6,
+   "calories": 480,
+   "date": "2026-12-08",
+   "colors": [
+    "#D1442E",
+    "#F08A24",
+    "#FCE3B5"
+   ],
+   "trending": true,
+   "popularity": 97,
+   "ingredients": [
+    {
+     "name": "Long-grain rice",
+     "quantity": "500 g"
+    },
+    {
+     "name": "Tomatoes",
+     "quantity": "4"
+    },
+    {
+     "name": "Red peppers",
+     "quantity": "2"
+    },
+    {
+     "name": "Scotch bonnet",
+     "quantity": "1"
+    },
+    {
+     "name": "Onion",
+     "quantity": "2"
+    },
+    {
+     "name": "Tomato paste",
+     "quantity": "3 tbsp"
+    },
+    {
+     "name": "Stock",
+     "quantity": "700 ml"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Blend",
+     "description": "Blend the tomatoes, peppers, chilli and one onion into a smooth base.",
+     "minutes": 5,
+     "cookware": [
+      "Blender"
+     ],
+     "ingredients": [
+      "Tomatoes",
+      "Red peppers",
+      "Scotch bonnet",
+      "Onion"
+     ]
+    },
+    {
+     "title": "Fry the base",
+     "description": "Fry the other onion, add tomato paste for 3 minutes, then the blended base; cook down by a third.",
+     "minutes": 25,
+     "cookware": [
+      "Heavy pot",
+      "Wooden spoon"
+     ],
+     "ingredients": [
+      "Tomato paste"
+     ]
+    },
+    {
+     "title": "Steam",
+     "description": "Stir in the washed rice and stock, cover tightly and steam on low for 30 minutes without stirring.",
+     "minutes": 30,
+     "cookware": [
+      "Heavy pot",
+      "Foil",
+      "Lid"
+     ],
+     "ingredients": [
+      "Long-grain rice",
+      "Stock"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 9,
+    "carbs": 82,
+    "fat": 9
+   },
+   "reviews": [
+    {
+     "author": 1,
+     "days_ago": 1,
+     "text": "The smoky bottom is the best bit.",
+     "likes": [
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "dislikes": []
+    },
+    {
+     "author": 3,
+     "days_ago": 8,
+     "text": "Mine needed more stock, but delicious.",
+     "likes": [
+      2
+     ],
+     "dislikes": []
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Sheet-pan Harissa Chicken",
+   "category": 4,
+   "author": 1,
+   "minutes": 45,
+   "difficulty": 0,
+   "serves": 4,
+   "calories": 520,
+   "date": "2026-12-14",
+   "colors": [
+    "#B5402F",
+    "#F2B134",
+    "#4F7942"
+   ],
+   "trending": false,
+   "popularity": 77,
+   "ingredients": [
+    {
+     "name": "Chicken thighs",
+     "quantity": "8"
+    },
+    {
+     "name": "Harissa",
+     "quantity": "3 tbsp"
+    },
+    {
+     "name": "New potatoes",
+     "quantity": "600 g"
+    },
+    {
+     "name": "Red onion",
+     "quantity": "2"
+    },
+    {
+     "name": "Lemon",
+     "quantity": "1"
+    },
+    {
+     "name": "Yoghurt",
+     "quantity": "to serve"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Marinate",
+     "description": "Rub the chicken with harissa, oil and salt.",
+     "minutes": 5,
+     "cookware": [
+      "Bowl"
+     ],
+     "ingredients": [
+      "Chicken thighs",
+      "Harissa"
+     ]
+    },
+    {
+     "title": "Roast",
+     "description": "Spread on a tray with halved potatoes and onion wedges and roast at 220 °C for 35 minutes.",
+     "minutes": 35,
+     "cookware": [
+      "Sheet pan",
+      "Oven"
+     ],
+     "ingredients": [
+      "New potatoes",
+      "Red onion"
+     ]
+    },
+    {
+     "title": "Serve",
+     "description": "Squeeze over the lemon and serve with yoghurt.",
+     "minutes": 5,
+     "cookware": [
+      "Knife"
+     ],
+     "ingredients": [
+      "Lemon",
+      "Yoghurt"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 38,
+    "carbs": 34,
+    "fat": 26
+   },
+   "reviews": []
+  },
+  {
+   "id": 13,
+   "name": "Miso-glazed Salmon",
+   "category": 4,
+   "author": 7,
+   "minutes": 25,
+   "difficulty": 1,
+   "serves": 2,
+   "calories": 430,
+   "date": "2026-11-03",
+   "colors": [
+    "#F08A5D",
+    "#2F4858",
+    "#E8D5B7"
+   ],
+   "trending": true,
+   "popularity": 70,
+   "ingredients": [
+    {
+     "name": "Salmon fillets",
+     "quantity": "2"
+    },
+    {
+     "name": "White miso",
+     "quantity": "2 tbsp"
+    },
+    {
+     "name": "Mirin",
+     "quantity": "1 tbsp"
+    },
+    {
+     "name": "Honey",
+     "quantity": "1 tsp"
+    },
+    {
+     "name": "Spring onion",
+     "quantity": "2"
+    },
+    {
+     "name": "Sesame seeds",
+     "quantity": "1 tsp"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Glaze",
+     "description": "Mix the miso, mirin and honey into a paste and spread over the salmon.",
+     "minutes": 4,
+     "cookware": [
+      "Bowl",
+      "Brush"
+     ],
+     "ingredients": [
+      "White miso",
+      "Mirin",
+      "Honey",
+      "Salmon fillets"
+     ]
+    },
+    {
+     "title": "Grill",
+     "description": "Grill skin-side down for 10 minutes until the glaze caramelises.",
+     "minutes": 10,
+     "cookware": [
+      "Grill",
+      "Tray"
+     ],
+     "ingredients": []
+    },
+    {
+     "title": "Finish",
+     "description": "Scatter with spring onion and sesame.",
+     "minutes": 2,
+     "cookware": [
+      "Knife"
+     ],
+     "ingredients": [
+      "Spring onion",
+      "Sesame seeds"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 34,
+    "carbs": 10,
+    "fat": 22
+   },
+   "reviews": []
+  },
+  {
+   "id": 14,
+   "name": "Mushroom Ragù Pappardelle",
+   "category": 5,
+   "author": 5,
+   "minutes": 40,
+   "difficulty": 1,
+   "serves": 4,
+   "calories": 560,
+   "date": "2026-12-01",
+   "colors": [
+    "#6B4F3A",
+    "#C9A66B",
+    "#E8DDC8"
+   ],
+   "trending": false,
+   "popularity": 80,
+   "ingredients": [
+    {
+     "name": "Pappardelle",
+     "quantity": "400 g"
+    },
+    {
+     "name": "Mixed mushrooms",
+     "quantity": "500 g"
+    },
+    {
+     "name": "Shallots",
+     "quantity": "3"
+    },
+    {
+     "name": "Garlic",
+     "quantity": "2 cloves"
+    },
+    {
+     "name": "White wine",
+     "quantity": "100 ml"
+    },
+    {
+     "name": "Parmesan",
+     "quantity": "50 g"
+    },
+    {
+     "name": "Thyme",
+     "quantity": "4 sprigs"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Brown",
+     "description": "Chop the mushrooms small and fry in batches until deep brown.",
+     "minutes": 12,
+     "cookware": [
+      "Wide pan"
+     ],
+     "ingredients": [
+      "Mixed mushrooms"
+     ]
+    },
+    {
+     "title": "Sauce",
+     "description": "Add shallots, garlic and thyme, then the wine; simmer 10 minutes with a ladle of water.",
+     "minutes": 12,
+     "cookware": [
+      "Wide pan",
+      "Wooden spoon"
+     ],
+     "ingredients": [
+      "Shallots",
+      "Garlic",
+      "White wine",
+      "Thyme"
+     ]
+    },
+    {
+     "title": "Toss",
+     "description": "Cook the pasta, toss it through the ragù with pasta water and parmesan.",
+     "minutes": 12,
+     "cookware": [
+      "Pot",
+      "Tongs"
+     ],
+     "ingredients": [
+      "Pappardelle",
+      "Parmesan"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 21,
+    "carbs": 78,
+    "fat": 17
+   },
+   "reviews": [
+    {
+     "author": 4,
+     "days_ago": 3,
+     "text": "Meatier than meat. Unreal.",
+     "likes": [
+      2
+     ],
+     "dislikes": []
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Lemon Orzo with Peas",
+   "category": 5,
+   "author": 4,
+   "minutes": 20,
+   "difficulty": 0,
+   "serves": 2,
+   "calories": 430,
+   "date": "2026-11-18",
+   "colors": [
+    "#F4D35E",
+    "#7FB069",
+    "#FAF3DD"
+   ],
+   "trending": false,
+   "popularity": 44,
+   "ingredients": [
+    {
+     "name": "Orzo",
+     "quantity": "200 g"
+    },
+    {
+     "name": "Frozen peas",
+     "quantity": "150 g"
+    },
+    {
+     "name": "Lemon",
+     "quantity": "1"
+    },
+    {
+     "name": "Butter",
+     "quantity": "25 g"
+    },
+    {
+     "name": "Parmesan",
+     "quantity": "40 g"
+    },
+    {
+     "name": "Mint",
+     "quantity": "a few leaves"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Toast",
+     "description": "Toast the orzo in the butter for 2 minutes.",
+     "minutes": 3,
+     "cookware": [
+      "Saucepan"
+     ],
+     "ingredients": [
+      "Orzo",
+      "Butter"
+     ]
+    },
+    {
+     "title": "Cook",
+     "description": "Add 500 ml hot water and simmer, stirring, for 10 minutes; add peas for the last 3.",
+     "minutes": 10,
+     "cookware": [
+      "Saucepan",
+      "Spoon"
+     ],
+     "ingredients": [
+      "Frozen peas"
+     ]
+    },
+    {
+     "title": "Finish",
+     "description": "Stir in lemon zest and juice, parmesan and mint.",
+     "minutes": 3,
+     "cookware": [
+      "Grater"
+     ],
+     "ingredients": [
+      "Lemon",
+      "Parmesan",
+      "Mint"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 17,
+    "carbs": 66,
+    "fat": 12
+   },
+   "reviews": []
+  },
+  {
+   "id": 16,
+   "name": "Kimchi Fried Rice",
+   "category": 5,
+   "author": 7,
+   "minutes": 15,
+   "difficulty": 0,
+   "serves": 2,
+   "calories": 490,
+   "date": "2026-12-11",
+   "colors": [
+    "#D7263D",
+    "#F4A259",
+    "#3B3B3B"
+   ],
+   "trending": true,
+   "popularity": 86,
+   "ingredients": [
+    {
+     "name": "Cooked rice",
+     "quantity": "400 g"
+    },
+    {
+     "name": "Kimchi",
+     "quantity": "150 g"
+    },
+    {
+     "name": "Gochujang",
+     "quantity": "1 tbsp"
+    },
+    {
+     "name": "Eggs",
+     "quantity": "2"
+    },
+    {
+     "name": "Spring onion",
+     "quantity": "2"
+    },
+    {
+     "name": "Sesame oil",
+     "quantity": "1 tsp"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Fry kimchi",
+     "description": "Fry the chopped kimchi with gochujang for 3 minutes.",
+     "minutes": 3,
+     "cookware": [
+      "Wok"
+     ],
+     "ingredients": [
+      "Kimchi",
+      "Gochujang"
+     ]
+    },
+    {
+     "title": "Add rice",
+     "description": "Add the cold rice and press it into the wok until crisp in places.",
+     "minutes": 6,
+     "cookware": [
+      "Wok",
+      "Spatula"
+     ],
+     "ingredients": [
+      "Cooked rice"
+     ]
+    },
+    {
+     "title": "Top",
+     "description": "Fry the eggs, put them on top, finish with spring onion and sesame oil.",
+     "minutes": 5,
+     "cookware": [
+      "Frying pan"
+     ],
+     "ingredients": [
+      "Eggs",
+      "Spring onion",
+      "Sesame oil"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 15,
+    "carbs": 70,
+    "fat": 16
+   },
+   "reviews": []
+  },
+  {
+   "id": 17,
+   "name": "Cold Sesame Noodles",
+   "category": 5,
+   "author": 7,
+   "minutes": 15,
+   "difficulty": 0,
+   "serves": 2,
+   "calories": 520,
+   "date": "2026-07-30",
+   "colors": [
+    "#C68B59",
+    "#2D6A4F",
+    "#F1E3CB"
+   ],
+   "trending": false,
+   "popularity": 52,
+   "ingredients": [
+    {
+     "name": "Wheat noodles",
+     "quantity": "250 g"
+    },
+    {
+     "name": "Tahini",
+     "quantity": "3 tbsp"
+    },
+    {
+     "name": "Soy sauce",
+     "quantity": "2 tbsp"
+    },
+    {
+     "name": "Black vinegar",
+     "quantity": "1 tbsp"
+    },
+    {
+     "name": "Chilli oil",
+     "quantity": "1 tbsp"
+    },
+    {
+     "name": "Cucumber",
+     "quantity": "1"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Cook",
+     "description": "Cook the noodles, rinse under cold water and drain well.",
+     "minutes": 6,
+     "cookware": [
+      "Pot",
+      "Colander"
+     ],
+     "ingredients": [
+      "Wheat noodles"
+     ]
+    },
+    {
+     "title": "Sauce",
+     "description": "Whisk tahini, soy, vinegar and chilli oil with a splash of water.",
+     "minutes": 4,
+     "cookware": [
+      "Bowl",
+      "Whisk"
+     ],
+     "ingredients": [
+      "Tahini",
+      "Soy sauce",
+      "Black vinegar",
+      "Chilli oil"
+     ]
+    },
+    {
+     "title": "Toss",
+     "description": "Toss the noodles in the sauce and top with cucumber matchsticks.",
+     "minutes": 4,
+     "cookware": [
+      "Tongs"
+     ],
+     "ingredients": [
+      "Cucumber"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 16,
+    "carbs": 72,
+    "fat": 20
+   },
+   "reviews": []
+  },
+  {
+   "id": 18,
+   "name": "Seeded Rye Loaf",
+   "category": 6,
+   "author": 3,
+   "minutes": 240,
+   "difficulty": 2,
+   "serves": 8,
+   "calories": 190,
+   "date": "2026-10-15",
+   "colors": [
+    "#6E4B2A",
+    "#B08856",
+    "#EDE0C8"
+   ],
+   "trending": false,
+   "popularity": 38,
+   "ingredients": [
+    {
+     "name": "Rye flour",
+     "quantity": "300 g"
+    },
+    {
+     "name": "Strong white flour",
+     "quantity": "200 g"
+    },
+    {
+     "name": "Mixed seeds",
+     "quantity": "100 g"
+    },
+    {
+     "name": "Yeast",
+     "quantity": "7 g"
+    },
+    {
+     "name": "Treacle",
+     "quantity": "1 tbsp"
+    },
+    {
+     "name": "Salt",
+     "quantity": "10 g"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Mix",
+     "description": "Mix everything with 400 ml warm water into a sticky dough. Do not knead.",
+     "minutes": 10,
+     "cookware": [
+      "Bowl",
+      "Spatula"
+     ],
+     "ingredients": [
+      "Rye flour",
+      "Strong white flour",
+      "Mixed seeds",
+      "Yeast",
+      "Treacle",
+      "Salt"
+     ]
+    },
+    {
+     "title": "Prove",
+     "description": "Scrape into a lined tin, cover and prove until risen by half, about 2 hours.",
+     "minutes": 120,
+     "cookware": [
+      "Loaf tin"
+     ],
+     "ingredients": []
+    },
+    {
+     "title": "Bake",
+     "description": "Bake at 220 °C for 50 minutes. Cool completely before slicing.",
+     "minutes": 50,
+     "cookware": [
+      "Oven",
+      "Rack"
+     ],
+     "ingredients": []
+    }
+   ],
+   "nutrition": {
+    "protein": 6,
+    "carbs": 33,
+    "fat": 4
+   },
+   "reviews": []
+  },
+  {
+   "id": 19,
+   "name": "Cardamom Buns",
+   "category": 6,
+   "author": 3,
+   "minutes": 150,
+   "difficulty": 2,
+   "serves": 12,
+   "calories": 280,
+   "date": "2026-12-06",
+   "colors": [
+    "#C99A5B",
+    "#5B3A1A",
+    "#FFF3DD"
+   ],
+   "trending": true,
+   "popularity": 93,
+   "ingredients": [
+    {
+     "name": "Flour",
+     "quantity": "500 g"
+    },
+    {
+     "name": "Milk",
+     "quantity": "250 ml"
+    },
+    {
+     "name": "Butter",
+     "quantity": "150 g"
+    },
+    {
+     "name": "Sugar",
+     "quantity": "90 g"
+    },
+    {
+     "name": "Cardamom",
+     "quantity": "2 tsp"
+    },
+    {
+     "name": "Yeast",
+     "quantity": "7 g"
+    },
+    {
+     "name": "Egg",
+     "quantity": "1"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Dough",
+     "description": "Warm the milk with 50 g butter, then mix with flour, 40 g sugar, yeast and the egg. Knead 10 minutes.",
+     "minutes": 15,
+     "cookware": [
+      "Stand mixer"
+     ],
+     "ingredients": [
+      "Flour",
+      "Milk",
+      "Yeast",
+      "Egg"
+     ]
+    },
+    {
+     "title": "Prove",
+     "description": "Cover and leave to double, about an hour.",
+     "minutes": 60,
+     "cookware": [
+      "Bowl"
+     ],
+     "ingredients": []
+    },
+    {
+     "title": "Fill and shape",
+     "description": "Roll out, spread with the rest of the butter beaten with sugar and cardamom, fold, cut strips and twist into knots.",
+     "minutes": 25,
+     "cookware": [
+      "Rolling pin",
+      "Knife"
+     ],
+     "ingredients": [
+      "Butter",
+      "Sugar",
+      "Cardamom"
+     ]
+    },
+    {
+     "title": "Bake",
+     "description": "Prove 30 minutes more, then bake at 200 °C for 12 minutes.",
+     "minutes": 42,
+     "cookware": [
+      "Oven",
+      "Tray"
+     ],
+     "ingredients": []
+    }
+   ],
+   "nutrition": {
+    "protein": 6,
+    "carbs": 38,
+    "fat": 12
+   },
+   "reviews": [
+    {
+     "author": 5,
+     "days_ago": 2,
+     "text": "These disappeared in an hour.",
+     "likes": [
+      2,
+      3,
+      8
+     ],
+     "dislikes": []
+    },
+    {
+     "author": 6,
+     "days_ago": 15,
+     "text": "Knotting is fiddly at first, watch a video.",
+     "likes": [],
+     "dislikes": [
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Olive Oil Focaccia",
+   "category": 6,
+   "author": 5,
+   "minutes": 180,
+   "difficulty": 1,
+   "serves": 8,
+   "calories": 240,
+   "date": "2026-09-03",
+   "colors": [
+    "#E1B04A",
+    "#4A6B3A",
+    "#F6E7C1"
+   ],
+   "trending": false,
+   "popularity": 62,
+   "ingredients": [
+    {
+     "name": "Strong white flour",
+     "quantity": "500 g"
+    },
+    {
+     "name": "Yeast",
+     "quantity": "7 g"
+    },
+    {
+     "name": "Olive oil",
+     "quantity": "80 ml"
+    },
+    {
+     "name": "Flaky salt",
+     "quantity": "1 tsp"
+    },
+    {
+     "name": "Rosemary",
+     "quantity": "2 sprigs"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Mix",
+     "description": "Mix the flour, yeast, 400 ml water and salt into a wet dough. Rest 30 minutes.",
+     "minutes": 35,
+     "cookware": [
+      "Bowl"
+     ],
+     "ingredients": [
+      "Strong white flour",
+      "Yeast"
+     ]
+    },
+    {
+     "title": "Fold",
+     "description": "Stretch and fold four times over two hours.",
+     "minutes": 120,
+     "cookware": [
+      "Bowl"
+     ],
+     "ingredients": []
+    },
+    {
+     "title": "Bake",
+     "description": "Oil a tin, dimple the dough, add rosemary and salt and bake at 230 °C for 25 minutes.",
+     "minutes": 25,
+     "cookware": [
+      "Baking tin",
+      "Oven"
+     ],
+     "ingredients": [
+      "Olive oil",
+      "Flaky salt",
+      "Rosemary"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 7,
+    "carbs": 36,
+    "fat": 9
+   },
+   "reviews": []
+  },
+  {
+   "id": 21,
+   "name": "Brown Butter Pear Cake",
+   "category": 7,
+   "author": 8,
+   "minutes": 70,
+   "difficulty": 1,
+   "serves": 8,
+   "calories": 360,
+   "date": "2026-11-21",
+   "colors": [
+    "#C2A878",
+    "#8E6C3A",
+    "#F7EDD9"
+   ],
+   "trending": true,
+   "popularity": 68,
+   "ingredients": [
+    {
+     "name": "Pears",
+     "quantity": "3"
+    },
+    {
+     "name": "Butter",
+     "quantity": "150 g"
+    },
+    {
+     "name": "Flour",
+     "quantity": "180 g"
+    },
+    {
+     "name": "Ground almonds",
+     "quantity": "60 g"
+    },
+    {
+     "name": "Sugar",
+     "quantity": "120 g"
+    },
+    {
+     "name": "Eggs",
+     "quantity": "3"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Brown the butter",
+     "description": "Cook the butter until it smells nutty and the solids turn golden. Cool slightly.",
+     "minutes": 8,
+     "cookware": [
+      "Saucepan"
+     ],
+     "ingredients": [
+      "Butter"
+     ]
+    },
+    {
+     "title": "Batter",
+     "description": "Whisk the eggs and sugar until pale, fold in flour, almonds and the butter.",
+     "minutes": 10,
+     "cookware": [
+      "Bowl",
+      "Whisk"
+     ],
+     "ingredients": [
+      "Eggs",
+      "Sugar",
+      "Flour",
+      "Ground almonds"
+     ]
+    },
+    {
+     "title": "Bake",
+     "description": "Pour into a tin, press in sliced pears and bake at 180 °C for 45 minutes.",
+     "minutes": 45,
+     "cookware": [
+      "Cake tin",
+      "Oven"
+     ],
+     "ingredients": [
+      "Pears"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 6,
+    "carbs": 40,
+    "fat": 20
+   },
+   "reviews": []
+  },
+  {
+   "id": 22,
+   "name": "Dark Chocolate Mousse",
+   "category": 7,
+   "author": 8,
+   "minutes": 20,
+   "difficulty": 1,
+   "serves": 4,
+   "calories": 330,
+   "date": "2026-12-13",
+   "colors": [
+    "#3E2723",
+    "#8D6E63",
+    "#F3E5D8"
+   ],
+   "trending": false,
+   "popularity": 75,
+   "ingredients": [
+    {
+     "name": "Dark chocolate",
+     "quantity": "150 g"
+    },
+    {
+     "name": "Eggs",
+     "quantity": "3"
+    },
+    {
+     "name": "Sugar",
+     "quantity": "1 tbsp"
+    },
+    {
+     "name": "Salt",
+     "quantity": "a pinch"
+    },
+    {
+     "name": "Raspberries",
+     "quantity": "to serve"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Melt",
+     "description": "Melt the chocolate gently and let it cool a little.",
+     "minutes": 6,
+     "cookware": [
+      "Bowl",
+      "Saucepan"
+     ],
+     "ingredients": [
+      "Dark chocolate"
+     ]
+    },
+    {
+     "title": "Whip",
+     "description": "Whisk the whites with salt and sugar to soft peaks. Beat the yolks into the chocolate.",
+     "minutes": 8,
+     "cookware": [
+      "Whisk",
+      "Bowl"
+     ],
+     "ingredients": [
+      "Eggs",
+      "Sugar",
+      "Salt"
+     ]
+    },
+    {
+     "title": "Fold",
+     "description": "Fold the whites in, in three goes, and chill at least 2 hours.",
+     "minutes": 6,
+     "cookware": [
+      "Spatula",
+      "Glasses"
+     ],
+     "ingredients": [
+      "Raspberries"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 8,
+    "carbs": 24,
+    "fat": 22
+   },
+   "reviews": []
+  },
+  {
+   "id": 23,
+   "name": "Roasted Plums with Yoghurt",
+   "category": 7,
+   "author": 8,
+   "minutes": 30,
+   "difficulty": 0,
+   "serves": 4,
+   "calories": 190,
+   "date": "2026-10-09",
+   "colors": [
+    "#6A2C70",
+    "#E06C75",
+    "#FFF5F5"
+   ],
+   "trending": false,
+   "popularity": 33,
+   "ingredients": [
+    {
+     "name": "Plums",
+     "quantity": "8"
+    },
+    {
+     "name": "Honey",
+     "quantity": "2 tbsp"
+    },
+    {
+     "name": "Orange",
+     "quantity": "1"
+    },
+    {
+     "name": "Cinnamon",
+     "quantity": "1 stick"
+    },
+    {
+     "name": "Greek yoghurt",
+     "quantity": "300 g"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Prepare",
+     "description": "Halve and stone the plums and lay them cut-side up in a dish.",
+     "minutes": 5,
+     "cookware": [
+      "Baking dish",
+      "Knife"
+     ],
+     "ingredients": [
+      "Plums"
+     ]
+    },
+    {
+     "title": "Roast",
+     "description": "Drizzle with honey and orange juice, add the cinnamon and roast at 190 °C for 20 minutes.",
+     "minutes": 20,
+     "cookware": [
+      "Oven"
+     ],
+     "ingredients": [
+      "Honey",
+      "Orange",
+      "Cinnamon"
+     ]
+    },
+    {
+     "title": "Serve",
+     "description": "Serve warm over cold yoghurt with the juices.",
+     "minutes": 3,
+     "cookware": [
+      "Spoon"
+     ],
+     "ingredients": [
+      "Greek yoghurt"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 9,
+    "carbs": 28,
+    "fat": 4
+   },
+   "reviews": []
+  },
+  {
+   "id": 24,
+   "name": "Hibiscus Iced Tea",
+   "category": 8,
+   "author": 2,
+   "minutes": 15,
+   "difficulty": 0,
+   "serves": 4,
+   "calories": 60,
+   "date": "2026-08-04",
+   "colors": [
+    "#A4133C",
+    "#FF8FA3",
+    "#FFF0F3"
+   ],
+   "trending": false,
+   "popularity": 26,
+   "ingredients": [
+    {
+     "name": "Dried hibiscus",
+     "quantity": "20 g"
+    },
+    {
+     "name": "Ginger",
+     "quantity": "a thumb"
+    },
+    {
+     "name": "Mint",
+     "quantity": "a few sprigs"
+    },
+    {
+     "name": "Honey",
+     "quantity": "2 tbsp"
+    },
+    {
+     "name": "Lime",
+     "quantity": "1"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Steep",
+     "description": "Pour 1 l boiling water over the hibiscus and sliced ginger. Steep 10 minutes.",
+     "minutes": 10,
+     "cookware": [
+      "Jug",
+      "Kettle"
+     ],
+     "ingredients": [
+      "Dried hibiscus",
+      "Ginger"
+     ]
+    },
+    {
+     "title": "Sweeten",
+     "description": "Strain, stir in honey and lime, and chill.",
+     "minutes": 3,
+     "cookware": [
+      "Sieve"
+     ],
+     "ingredients": [
+      "Honey",
+      "Lime"
+     ]
+    },
+    {
+     "title": "Serve",
+     "description": "Serve over ice with mint.",
+     "minutes": 2,
+     "cookware": [
+      "Glasses"
+     ],
+     "ingredients": [
+      "Mint"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 0,
+    "carbs": 15,
+    "fat": 0
+   },
+   "reviews": []
+  },
+  {
+   "id": 25,
+   "name": "Golden Milk",
+   "category": 8,
+   "author": 4,
+   "minutes": 10,
+   "difficulty": 0,
+   "serves": 1,
+   "calories": 180,
+   "date": "2026-12-15",
+   "colors": [
+    "#E9B824",
+    "#B5651D",
+    "#FFF8E1"
+   ],
+   "trending": false,
+   "popularity": 48,
+   "ingredients": [
+    {
+     "name": "Milk",
+     "quantity": "250 ml"
+    },
+    {
+     "name": "Turmeric",
+     "quantity": "1 tsp"
+    },
+    {
+     "name": "Ginger",
+     "quantity": "½ tsp"
+    },
+    {
+     "name": "Cinnamon",
+     "quantity": "a pinch"
+    },
+    {
+     "name": "Black pepper",
+     "quantity": "a pinch"
+    },
+    {
+     "name": "Honey",
+     "quantity": "1 tsp"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Warm",
+     "description": "Whisk the spices into the milk and warm until steaming.",
+     "minutes": 5,
+     "cookware": [
+      "Saucepan",
+      "Whisk"
+     ],
+     "ingredients": [
+      "Milk",
+      "Turmeric",
+      "Ginger",
+      "Cinnamon",
+      "Black pepper"
+     ]
+    },
+    {
+     "title": "Sweeten",
+     "description": "Take off the heat and stir in the honey.",
+     "minutes": 2,
+     "cookware": [
+      "Mug"
+     ],
+     "ingredients": [
+      "Honey"
+     ]
+    }
+   ],
+   "nutrition": {
+    "protein": 8,
+    "carbs": 20,
+    "fat": 8
+   },
+   "reviews": []
+  }
+ ],
+ "notifications": [
+  {
+   "id": 1,
+   "title": "Your buns are a hit",
+   "text": "Theo's Cardamom Buns got 40 new favourites today.",
+   "hours_ago": 2,
+   "read": false
+  },
+  {
+   "id": 2,
+   "title": "New from Mara",
+   "text": "Mara Okafor posted Jollof Rice.",
+   "hours_ago": 5,
+   "read": false
+  },
+  {
+   "id": 3,
+   "title": "Review reply",
+   "text": "Jules replied to your review of Green Shakshuka.",
+   "hours_ago": 26,
+   "read": true
+  },
+  {
+   "id": 4,
+   "title": "Weekly picks",
+   "text": "Seven soups to see you through a cold week.",
+   "hours_ago": 30,
+   "read": false
+  },
+  {
+   "id": 5,
+   "title": "Cookbook shared",
+   "text": "Priya added your Weeknights cookbook to her library.",
+   "hours_ago": 80,
+   "read": true
+  },
+  {
+   "id": 6,
+   "title": "Welcome to Ladle",
+   "text": "Save a recipe to start your first cookbook.",
+   "hours_ago": 200,
+   "read": true
+  }
+ ],
+ "cookbooks": [
+  {
+   "id": 1,
+   "name": "Weeknights",
+   "recipes": [
+    12,
+    16,
+    15
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Baking day",
+   "recipes": [
+    19,
+    20
+   ]
+  }
+ ],
+ "favourites": [
+  12,
+  16,
+  15,
+  19,
+  20,
+  1
+ ]
+}

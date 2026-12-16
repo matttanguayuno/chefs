@@ -1,6 +1,8 @@
 //! Ladle: a recipe app written with FerroUI.
 
+mod data;
 mod fonts;
+mod model;
 mod shots;
 
 use ferroui_controls::{AppBuilder, Application};
