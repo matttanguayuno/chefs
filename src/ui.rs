@@ -463,7 +463,7 @@ pub fn grid(items: Vec<Element>, available: f64, min: f64, max: usize, spacing: 
     let items: Vec<Element> = items.into_iter().map(|e| border().margin(spacing / 2.0).child(e).into()).collect();
     let items = keyed(items);
     rsx! {
-        Border { margin: -spacing / 2.0,
+        Border { margin: -spacing / 2.0, vertical_alignment: VerticalAlignment::Top,
             UniformGrid { columns: columns as i32, {items} }
         }
     }

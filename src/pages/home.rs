@@ -52,8 +52,8 @@ fn trending_card(store: Store, id: u32) -> Element {
     let body = rsx! {
         StackPanel {
             Border { height: 144.0, {ui::recipe_picture(r, CornerRadius::uniform(0.0))} }
-            Grid { column_definitions: [star(1.0), auto()], margin: 16.0,
-                StackPanel { spacing: 4.0, vertical_alignment: VerticalAlignment::Center,
+            Grid { column_definitions: [star(1.0), auto()], margin: (16.0, 11.0),
+                StackPanel { spacing: 2.0, vertical_alignment: VerticalAlignment::Center,
                     {ui::text(r.name.clone(), Type::TitleSmall, pal.on_surface)}
                     {ui::text(r.time_cal(), Type::CaptionMedium, pal.on_surface_medium())}
                 }

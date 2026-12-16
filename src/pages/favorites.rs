@@ -61,7 +61,7 @@ fn cookbook_card(store: Store, cb: &Cookbook) -> Element {
             }
             StackPanel { margin: 12.0, spacing: 2.0,
                 {ui::line(cb.name.clone(), Type::TitleSmall, pal.on_surface)}
-                {ui::text(format!("{} recipes", cb.recipes.len()), Type::CaptionMedium, pal.on_surface_medium())}
+                {ui::text(if cb.recipes.len() == 1 { "1 recipe".to_string() } else { format!("{} recipes", cb.recipes.len()) }, Type::CaptionMedium, pal.on_surface_medium())}
             }
         }
     };
@@ -129,7 +129,7 @@ pub fn FavoritesPage() -> Element {
             rsx! {
                 Grid {
                     {list}
-                    {ui::fab(pal, "Add", "AddCookbook", icon(Icon::Add, pal.on_primary), move || store.go(Route::CookbookEditor(None)))}
+                    Border { margin: (0.0, 0.0, 8.0, 8.0), {ui::fab(pal, "Add", "AddCookbook", icon(Icon::Add, pal.on_primary), move || store.go(Route::CookbookEditor(None)))} }
                 }
             }
         }
