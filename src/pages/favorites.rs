@@ -129,7 +129,7 @@ pub fn FavoritesPage() -> Element {
             rsx! {
                 Grid {
                     {list}
-                    Border { margin: (0.0, 0.0, 8.0, 8.0), {ui::fab(pal, "Add", "AddCookbook", icon(Icon::Add, pal.on_primary), move || store.go(Route::CookbookEditor(None)))} }
+                    {ui::fab(pal, "Add", "AddCookbook", icon(Icon::Add, pal.on_primary), move || store.go(Route::CookbookEditor(None)))}
                 }
             }
         }

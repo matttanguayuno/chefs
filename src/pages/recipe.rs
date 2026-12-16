@@ -127,8 +127,7 @@ fn thumb(store: Store, recipe: u32, index: usize, kind: Vote, count: usize, on: 
         .automation_properties_name(name)
         .content(body)
         .corner_radius(20.0)
-        .padding((12.0, 8.0))
-        .background(if on { pal.secondary_container } else { pal.transparent() })
+        .padding((2.0, 8.0))
         .on_click(move |_| store.vote(recipe, index, kind))
         .into()
 }
@@ -161,7 +160,9 @@ fn reviews(store: Store, r: &Recipe, wide: bool) -> Element {
                             StackPanel { orientation: Orientation::Horizontal, spacing: if wide { 24.0 } else { 8.0 },
                                 margin: if wide { (0.0, 16.0, 0.0, 0.0) } else { (0.0, 16.0, 0.0, 16.0) },
                                 {thumb(store, r.id, i, Vote::Like, likes, mine == Some(Vote::Like))}
-                                {thumb(store, r.id, i, Vote::Dislike, dislikes, mine == Some(Vote::Dislike))}
+                                // Uno keeps one bool, UserLike, and checks the dislike toggle whenever it is
+                                // false: so the thumb-down is drawn filled unless the review is liked.
+                                {thumb(store, r.id, i, Vote::Dislike, dislikes, mine != Some(Vote::Like))}
                             }
                         }
                     }

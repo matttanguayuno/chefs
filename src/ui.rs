@@ -227,7 +227,7 @@ pub fn fab(pal: Palette, content: &str, name: &str, fab_icon: Element, on: impl 
         .on_click(move |_| on());
     border()
         .corner_radius(4.0)
-        .margin((0.0, 0.0, 16.0, 16.0))
+        .margin((0.0, 0.0, 24.0, 24.0))
         .horizontal_alignment(HorizontalAlignment::Right)
         .vertical_alignment(VerticalAlignment::Bottom)
         .box_shadow(shadow(0.0, 3.0, 8.0, Color::from_argb(70, 0, 0, 0)))
@@ -314,7 +314,7 @@ pub fn nav_bar(store: Store, start: NavStart, commands: Vec<Element>) -> Element
 }
 
 fn nav_title(t: String, fg: Color) -> Element {
-    line(t, Type::TitleLarge, fg).font_size(24.0).margin((24.0, 0.0, 16.0, 0.0)).into()
+    line(t, Type::TitleLarge, fg).font_size(22.0).margin((24.0, 0.0, 16.0, 0.0)).into()
 }
 
 /// A command of the navigation bar.
