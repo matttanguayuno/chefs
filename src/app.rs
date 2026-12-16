@@ -5,6 +5,8 @@ use crate::fonts;
 use crate::icons::{icon, Icon};
 use crate::pages;
 use crate::store::{use_store, Route, Sheet};
+use crate::theme::ThemeChoice;
+use ferroui_base::styling::ThemeVariant;
 use crate::ui::{self, Kind};
 use ferroui_base::layout::{HorizontalAlignment, VerticalAlignment};
 use ferroui_base::media::FontWeight;
@@ -18,6 +20,16 @@ use std::time::Duration;
 #[component(rerender)]
 pub fn App() -> Element {
     let store = use_store();
+    // With the System theme, the platform's variant decides Ladle's palette too.
+    let variant = use_theme_variant();
+    use_effect_with((variant, store.theme.get()), move |(variant, choice)| {
+        if *choice == ThemeChoice::System {
+            let dark = variant.as_ref() == Some(&ThemeVariant::dark());
+            if store.system_dark.get_untracked() != dark {
+                store.system_dark.set(dark);
+            }
+        }
+    });
     let pal = store.pal();
     let route = store.route();
     let page = match route {
