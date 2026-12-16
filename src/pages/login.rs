@@ -13,7 +13,7 @@ fn page(name: &str, body: Vec<Element>, pal: crate::theme::Palette) -> Element {
     rsx! {
         Border { name: name.to_string(), background: pal.surface,
             ScrollViewer {
-                StackPanel { spacing: 32.0, max_width: 500.0, margin: 32.0, vertical_alignment: VerticalAlignment::Center, {body} }
+                StackPanel { spacing: 32.0, max_width: 436.0, margin: 32.0, vertical_alignment: VerticalAlignment::Center, {body} }
             }
         }
     }
@@ -41,7 +41,8 @@ pub fn Login() -> Element {
             {ui::text_field(pal, user, "Username", Some((Icon::PersonOutline, pal.on_surface_variant))).name("LoginUsername")}
             {ui::text_field(pal, password, "Password", Some((Icon::Lock, pal.on_surface_variant))).password_char('•').name("LoginPassword")}
             Grid { column_definitions: [star(1.0), auto()],
-                CheckBox { name: "RememberMe", content: "Remember me", is_checked: remember.two_way(), vertical_alignment: VerticalAlignment::Center }
+                CheckBox { name: "RememberMe", is_checked: remember.two_way(), vertical_alignment: VerticalAlignment::Center,
+                    content: ui::text("Remember me", Type::LabelMedium, pal.on_surface_variant) }
                 Border { Grid.column: 1, {ui::text_button(pal, "Forgot password?", None, || {})} }
             }
             {ui::primary_button(pal, "Login", enabled, move || store.sign_in()).name("LoginButton").horizontal_alignment(HorizontalAlignment::Stretch)}

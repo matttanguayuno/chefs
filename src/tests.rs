@@ -107,10 +107,18 @@ impl Drop for Ui {
 fn welcome_pages_then_skip_to_login() {
     let ui = Ui::on(Route::Welcome);
     assert!(!ui.enabled("Previous"), "Previous is off on the first page");
+    assert!(!ui.has("PreviousPage") && ui.has("NextPage"));
     ui.click("Next");
     assert!(ui.enabled("Previous"));
     ui.click("Next");
     assert!(!ui.enabled("Next"), "Next is off on the last page");
+    assert!(ui.has("PreviousPage") && !ui.has("NextPage"));
+    ui.click("Previous");
+    ui.click("Next");
+    ui.click("Page1");
+    assert!(!ui.enabled("Previous"), "a dot goes to its page");
+    ui.click("NextPage");
+    assert!(ui.enabled("Previous"));
     ui.click("SkipButton");
     assert_eq!(ui.store.stack.get_untracked(), vec![Route::Login]);
 }
@@ -122,6 +130,7 @@ fn login_needs_a_name_and_a_password() {
     ui.type_text("LoginUsername", "james");
     assert!(!ui.enabled("LoginButton"));
     ui.type_text("LoginPassword", "secret");
+    assert_ne!(ui.find::<TextBox>("LoginPassword").password_char(), '\0', "the password is masked");
     assert!(ui.enabled("LoginButton"));
     let _ = ui.find::<CheckBox>("RememberMe");
     ui.click("LoginButton");

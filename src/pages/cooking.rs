@@ -168,7 +168,7 @@ pub fn Cooking(id: u32) -> Element {
                 }
             }
             StackPanel { Grid.row: 1, margin: (40.0, 0.0),
-                Border { margin: (0.0, 0.0, 0.0, 16.0), {ui::pips(pal, count, at)} }
+                Border { margin: (0.0, 0.0, 0.0, 16.0), {ui::pips(pal, count, at, None)} }
                 Grid { column_definitions: columns, column_spacing: 16.0, height: 59.0,
                     {back}
                     {forward}

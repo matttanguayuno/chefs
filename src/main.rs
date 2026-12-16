@@ -69,7 +69,12 @@ fn main() {
                     });
                     rsx! {
                         Window { title: "Chefs", width: 1280.0, height: 820.0, min_width: 360.0, min_height: 560.0,
-                            with(|w: &ferroui_base::Ref<ferroui_controls::Window>| w.set_resources(resource_dictionary().control_theme(ui::button_theme()).build())),
+                            with(|w: &ferroui_base::Ref<ferroui_controls::Window>| {
+                                w.set_resources(resource_dictionary().control_theme(ui::button_theme()).build());
+                                // Uno's app icon: icon.svg with icon_foreground.svg at half size.
+                                let png: &[u8] = include_bytes!("../assets/images/app_icon.png");
+                                w.set_icon(ferroui_controls::WindowIcon::from_stream(&mut &png[..]).ok());
+                            }),
                             app::App {}
                         }
                     }

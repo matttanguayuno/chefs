@@ -65,7 +65,9 @@ fn find(window: &Ref<Window>, name: &str) -> Option<Ref<Button>> {
 fn scenes() -> Vec<(&'static str, Vec<Step>)> {
     vec![
         ("01-welcome", vec![go(Route::Welcome)]),
+        ("02-welcome-second", vec![go(Route::Welcome), click("Next")]),
         ("02-welcome-last", vec![go(Route::Welcome), click("Next"), click("Next")]),
+        ("02-welcome-back", vec![go(Route::Welcome), click("Next"), click("Next"), click("Previous")]),
         ("03-login", vec![go(Route::Login)]),
         ("04-register", vec![go(Route::Login), Box::new(|s, _| s.go(Route::Register))]),
         ("05-home", vec![main_tab(Tab::Home)]),
@@ -104,10 +106,18 @@ pub fn capture_if_asked(window: &Ref<Window>) {
     let Some(dir) = std::env::var_os(SHOTS).map(PathBuf::from) else { return };
     let Some(store) = STORE.with(|s| *s.borrow()) else { return };
     let _ = std::fs::create_dir_all(&dir);
-    let sizes: Vec<(&str, f64, f64)> = wanted("CHEFS_SIZES", &["narrow", "wide"])
-        .into_iter()
-        .map(|s| if s == "narrow" { (s, 400.0, 860.0) } else { (s, 1280.0, 820.0) })
-        .collect();
+    // "uno" is the size the original was compared at; it runs only when asked for.
+    let sizes: Vec<(&str, f64, f64)> = match std::env::var("CHEFS_SIZES") {
+        Ok(v) if v.contains("uno") => wanted("CHEFS_SIZES", &["narrow", "wide", "uno"]),
+        _ => wanted("CHEFS_SIZES", &["narrow", "wide"]),
+    }
+    .into_iter()
+    .map(|s| match s {
+        "narrow" => (s, 400.0, 860.0),
+        "uno" => (s, 1010.0, 633.0),
+        _ => (s, 1280.0, 820.0),
+    })
+    .collect();
     let themes = wanted("CHEFS_THEMES", &["light", "dark"]);
     let all = scenes();
     let names: Vec<&'static str> = all.iter().map(|(n, _)| *n).collect();

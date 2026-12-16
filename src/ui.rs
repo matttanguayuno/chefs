@@ -25,7 +25,9 @@ pub fn roboto() -> FontFamily {
     FontFamily::parse("fonts:MaterialRoboto#Roboto, Roboto").expect("font family")
 }
 
-/// Uno Material's type styles, with Chefs' overrides (TitleLarge SemiBold, TitleMedium 18).
+/// Uno Material's type styles as the running Uno Chefs shows them. Its MaterialFontsOverride.xaml
+/// asks for TitleLarge SemiBold and TitleMedium 18 Normal, but only the size takes effect (the
+/// weights are given as strings): the original draws titles regular and TitleMedium 18 medium.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Type {
     HeadlineLarge,
@@ -50,8 +52,8 @@ impl Type {
         match self {
             Type::HeadlineLarge => (32.0, 40.0, W::Normal),
             Type::HeadlineSmall => (24.0, 32.0, W::Normal),
-            Type::TitleLarge => (22.0, 28.0, W::SemiBold),
-            Type::TitleMedium => (18.0, 24.0, W::Normal),
+            Type::TitleLarge => (22.0, 28.0, W::Normal),
+            Type::TitleMedium => (18.0, 24.0, W::Medium),
             Type::TitleSmall => (14.0, 20.0, W::Medium),
             Type::BodyLarge => (16.0, 24.0, W::Normal),
             Type::BodyMedium => (14.0, 20.0, W::Normal),
@@ -207,7 +209,7 @@ pub fn tonal_button(pal: Palette, content: &str, brand: Icon, on: impl Fn() + 's
         .content(label_with(Some(glyph(brand, 18.0, pal.on_surface)), content, pal.on_secondary_container))
         .background(pal.secondary_container)
         .corner_radius(4.0)
-        .min_height(56.0)
+        .height(58.0)
         .padding((16.0, 0.0, 24.0, 0.0))
         .on_click(move |_| on())
 }
@@ -479,21 +481,35 @@ pub fn empty_state(store: Store, picture_stem: &str, size: (f64, f64), title: &s
     }
 }
 
-/// Uno's PipsPager: a dot per page, Primary on the current one.
-pub fn pips(pal: Palette, count: usize, current: usize) -> Element {
+/// Uno's PipsPager: an 8 px dot per page, 12 px apart, Primary on the current one. With `on`,
+/// each dot is a button "Page N" that goes to its page.
+pub fn pips(pal: Palette, count: usize, current: usize, on: Option<Rc<dyn Fn(usize)>>) -> Element {
     let dots: Vec<Element> = (0..count)
         .map(|i| {
-            border()
-                .width(if i == current { 8.0 } else { 6.0 })
-                .height(if i == current { 8.0 } else { 6.0 })
+            let dot = border()
+                .width(8.0)
+                .height(8.0)
                 .corner_radius(4.0)
                 .vertical_alignment(VerticalAlignment::Center)
-                .background(if i == current { pal.primary } else { alpha(pal.primary, 70) })
-                .into()
+                .background(if i == current { pal.primary } else { alpha(pal.primary, 70) });
+            match &on {
+                Some(go) => {
+                    let go = go.clone();
+                    button()
+                        .name(format!("Page{}", i + 1))
+                        .automation_properties_name(format!("Page {}", i + 1))
+                        .content(dot)
+                        .width(12.0)
+                        .height(12.0)
+                        .on_click(move |_| go(i))
+                        .into()
+                }
+                None => border().width(12.0).height(12.0).child(dot).into(),
+            }
         })
         .collect();
     let dots = keyed(dots);
-    rsx! { StackPanel { name: "Pips", orientation: Orientation::Horizontal, spacing: 8.0, horizontal_alignment: HorizontalAlignment::Center, height: 12.0, {dots} } }
+    rsx! { StackPanel { name: "Pips", orientation: Orientation::Horizontal, horizontal_alignment: HorizontalAlignment::Center, height: 12.0, {dots} } }
 }
 
 /// Gives each element of a list built once a key by position, unless it has one.
@@ -515,8 +531,10 @@ pub fn text_field(pal: Palette, value: Signal<String>, placeholder: &str, leadin
         .text(value.two_way())
         .placeholder_text(placeholder.to_string())
         .font_family(roboto())
-        .font_size(16.0)
+        .font_size(14.0)
+        .letter_spacing(0.0)
         .foreground(pal.on_surface)
+        .placeholder_foreground(pal.on_surface_medium())
         .border_brush(pal.outline_variant)
         .border_thickness(1.0)
         .corner_radius(4.0)
@@ -525,7 +543,7 @@ pub fn text_field(pal: Palette, value: Signal<String>, placeholder: &str, leadin
         .name(placeholder.chars().filter(|c| c.is_alphanumeric()).collect::<String>())
         .automation_properties_name(placeholder.to_string());
     match leading {
-        Some((i, c)) => field.inner_left_content(border().margin((12.0, 0.0, 0.0, 0.0)).vertical_alignment(VerticalAlignment::Center).child(icon(i, c))),
+        Some((i, c)) => field.inner_left_content(border().margin((20.0, 0.0, 4.0, 0.0)).vertical_alignment(VerticalAlignment::Center).child(icon(i, c))),
         None => field,
     }
 }
