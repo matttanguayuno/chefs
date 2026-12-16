@@ -148,6 +148,7 @@ pub fn disc_button(pal: Palette, glyph: Icon, name: &str, fill: Option<Color>, o
         .height(40.0)
         .corner_radius(20.0)
         .background(alpha(pal.surface, 230))
+        .name(name.split_whitespace().next().unwrap_or("").to_string())
         .automation_properties_name(name.to_string())
         .tool_tip_tip(name.to_string())
         .on_click(move |_| on())
@@ -159,7 +160,9 @@ pub fn chip(pal: Palette, text: impl Into<String>, selected: bool, on: impl Fn()
     let text: String = text.into();
     let (bg, fg, border) =
         if selected { (pal.primary, pal.on_primary, pal.primary) } else { (pal.surface, pal.text, pal.border) };
+    let id: String = text.chars().filter(|c| c.is_alphanumeric()).collect();
     button()
+        .name(format!("Chip{id}"))
         .content(
             stack_panel()
                 .orientation(Orientation::Horizontal)
@@ -298,6 +301,7 @@ pub fn recipe_card(store: Store, recipe: &Recipe, width: Option<f64>, picture: f
         }
     };
     let b = button()
+        .name(format!("Card{id}"))
         .content(card(pal, content))
         .horizontal_content_alignment(HorizontalAlignment::Stretch)
         .vertical_content_alignment(VerticalAlignment::Top)

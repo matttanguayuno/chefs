@@ -5,16 +5,11 @@ Goal: a FerroUI (Rust) recipe app that matches the screens and behaviour of
 
 ## Status
 
-- Done: `Cargo.toml`, the font files, this brief. `src/main.rs` is a stub.
-- Not done: all application code, data, artwork and tests.
-- **Not verified:** the project has never compiled. The first build ran out of memory (8 GB
-  machine, two copies of `ferroui-base` compiling at once, about 3 GB each). The manifest was then
-  changed (`resolver = "1"`, `debug = false`) to try to compile that crate once; the second build
-  was stopped part-way, so whether that works is unknown. If memory is short, use `cargo build -j1`.
-  If memory is not a problem, going back to the default resolver is fine.
-
-Sources read: Uno Chefs at `4e476dfb64ba5b317135595a1f7a33cc60e0f057`, FerroUI at
-`c53102e4fe2a33289be4e124caf21b76b517af63` (0.6.0 is the current release on crates.io).
+- Done: every screen in the table below, model and store with unit tests, 16 scenario tests that
+  drive the mounted app, a screenshot run of 24 scenes (narrow and wide, light and dark). See README.
+- Build: the default resolver. `resolver = "1"` turned on macOS-only Skia features on Linux, for
+  which no prebuilt Skia exists, and the build then tried to compile Skia from source.
+- Not done: packaging (installers, icons per platform); real accounts or an API.
 
 ## Ground rules
 

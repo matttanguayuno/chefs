@@ -12,6 +12,9 @@ mod store;
 mod theme;
 mod ui;
 
+#[cfg(test)]
+mod tests;
+
 use ferroui_base::styling::ThemeVariant;
 use ferroui_controls::{AppBuilder, Application};
 use ferroui_desktop::AppBuilderDesktopExtensions;
