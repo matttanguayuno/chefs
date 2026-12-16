@@ -1,0 +1,21 @@
+[package]
+name = "chefs-browser"
+description = "Chefs in a web page: the app's library on FerroUI's browser platform"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "chefs-browser"
+path = "program.rs"
+
+# Only the WebAssembly build has a page to run in; on the desktop target the program is empty.
+[target.'cfg(target_os = "emscripten")'.dependencies]
+chefs = { path = "..", default-features = false }
+ferroui-base = "=0.6.0"
+ferroui-controls = "=0.6.0"
+ferroui-view = "=0.6.0"
+ferroui-browser = { version = "=0.6.0", features = ["skia"] }
+ferroui-themes-material = "=0.6.0"
+wasm-bindgen = "=0.2.129"
