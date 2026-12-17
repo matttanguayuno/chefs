@@ -258,9 +258,10 @@ impl Catalogue {
         self.recipes.iter().take(10).map(|r| r.id).collect()
     }
 
-    /// Uno's API: the first 15 recipes of the file.
+    /// Uno's mock API (MockRecipeEndpoints), which the app runs on: the first 10 recipes of the
+    /// file, the same as trending. Uno's server returns 15, but the app never calls it.
     pub fn popular(&self) -> Vec<RecipeId> {
-        self.recipes.iter().take(15).map(|r| r.id).collect()
+        self.recipes.iter().take(10).map(|r| r.id).collect()
     }
 
     /// The 7 newest, ties in file order.
@@ -459,7 +460,7 @@ mod tests {
     fn groups_follow_uno_api() {
         let c = catalogue();
         assert_eq!(c.trending().len(), 10);
-        assert_eq!(c.popular().len(), 15);
+        assert_eq!(c.popular().len(), 10);
         assert_eq!(c.trending()[0], named("Avocado Toast").id);
         let recent: Vec<_> = c.recent().iter().map(|id| c.recipe(*id).name.clone()).collect();
         assert_eq!(&recent[..3], ["Avocado Toast", "Fresh Salad Thaid", "Avocado Salad"]);

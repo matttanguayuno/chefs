@@ -176,7 +176,7 @@ fn view_all_opens_popular_and_recent() {
     let ui = Ui::on(Route::Main);
     ui.click("Viewall");
     assert_eq!(ui.store.filter.get_untracked().group, Some(Group::Popular));
-    assert_eq!(ui.store.results().len(), 15);
+    assert_eq!(ui.store.results().len(), 10);
 }
 
 #[test]
