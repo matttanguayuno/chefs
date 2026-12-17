@@ -2,6 +2,7 @@
 # and memory after it settles. Run from the chefs folder in PowerShell:
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\measure-windows.ps1 -Uno "C:\path\to\uno.chefs"
+#   (add -UnoBuild C:\temp\uno-x64 to measure a build you published yourself)
 #
 # The FerroUI app is target\release\chefs.exe (cargo build --release first).
 # The Uno app is its desktop (Skia) build, published in Release by this script if it isn't yet.
@@ -9,6 +10,8 @@
 
 param(
     [Parameter(Mandatory = $true)][string]$Uno,
+    # A folder that already holds Uno's Chefs.exe (e.g. a self-contained win-x64 publish).
+    [string]$UnoBuild = "",
     [int]$Runs = 5,
     [int]$SettleSeconds = 10
 )
@@ -62,7 +65,7 @@ if (-not (Test-Path $ferro)) { throw "No ${ferro}: run cargo build --release fir
 # Uno: publish the desktop build in Release if needed
 $unoProject = Join-Path $Uno "Chefs\Chefs.csproj"
 if (-not (Test-Path $unoProject)) { throw "No ${unoProject}: -Uno must be the uno.chefs folder" }
-$unoOut = Join-Path $Uno "Chefs\bin\Release\net10.0-desktop\publish-measure"
+$unoOut = if ($UnoBuild) { $UnoBuild } else { Join-Path $Uno "Chefs\bin\Release\net10.0-desktop\publish-measure" }
 if (-not (Test-Path (Join-Path $unoOut "Chefs.exe"))) {
     Write-Host "Publishing Uno's desktop build (Release), once..."
     dotnet publish $unoProject -c Release -f net10.0-desktop -p:TargetFrameworkOverride=net10.0-desktop -o $unoOut
