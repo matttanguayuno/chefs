@@ -179,71 +179,103 @@ fn reviews(store: Store, r: &Recipe, wide: bool) -> Element {
     }
 }
 
-/// An arc of the donut from `a0` to `a1` degrees (clockwise from the top), as a filled ring
-/// segment centred on (cx, cy).
-fn ring_segment(cx: f64, cy: f64, outer: f64, inner: f64, a0: f64, a1: f64) -> String {
-    let p = |r: f64, a: f64| {
-        let t = (a - 90.0).to_radians();
-        (cx + r * t.cos(), cy + r * t.sin())
-    };
-    let (x0, y0) = p(outer, a0);
-    let (x1, y1) = p(outer, a1);
-    let (x2, y2) = p(inner, a1);
-    let (x3, y3) = p(inner, a0);
-    let large = if a1 - a0 > 180.0 { 1 } else { 0 };
-    format!(
-        "M{x0:.2},{y0:.2} A{outer},{outer} 0 {large} 1 {x1:.2},{y1:.2} L{x2:.2},{y2:.2} A{inner},{inner} 0 {large} 0 {x3:.2},{y3:.2} Z"
-    )
-}
-
-/// Uno's ChartControl: a donut in three equal parts with the calories inside, then a bar per
-/// nutrient against its daily amount.
+/// Uno's ChartControl, with FerroUI's LiveCharts2: a doughnut of three equal PieSeries (fat,
+/// protein, carbs, inner radius 60) over the calories, then a RowSeries per nutrient over a
+/// track series of 1000, on hidden axes running to 1000. LiveCharts 0.6.0 has no data label
+/// formatter, so the "Protein 30/110g" labels are text laid over the chart at each bar's end.
 fn nutrition(pal: Palette, r: &Recipe, wide: bool, width: f64) -> Element {
+    use ferroui_controls_livecharts::{Axis, CartesianChart, LegendPosition, PieChart, PieSeries, RowSeries, TooltipPosition};
     let n = NUTRITION;
-    // LiveCharts draws the series clockwise from the top: carbs, fat, protein.
-    let parts = [(pal.carbs, 0.0, 120.0), (pal.fat, 120.0, 240.0), (pal.protein, 240.0, 360.0)];
-    let arcs: Vec<Element> = parts
-        .iter()
-        .map(|&(color, a0, a1)| path().data(Some(ui::geometry(&ring_segment(75.0, 75.0, 75.0, 66.0, a0, a1)))).fill(color).into())
-        .collect();
-    let arcs = ui::keyed(arcs);
-    let canvas = rsx! { Canvas { width: 150.0, height: 150.0, {arcs} } };
-    let donut = viewbox()
-        .set(ferroui_controls::Viewbox::child_property(), canvas)
-        .stretch(ferroui_base::media::Stretch::Uniform)
-        .height(120.0)
-        .horizontal_alignment(HorizontalAlignment::Center);
-    let bars: Vec<Element> = [
-        (pal.protein, format!("Protein {}/{}g", n.protein, n.protein_base), n.protein / n.protein_base),
-        (pal.carbs, format!("Carbs {}/{}g", n.carbs, n.carbs_base), n.carbs / n.carbs_base),
-        (pal.fat, format!("Fat {}/{}g", n.fat, n.fat_base), n.fat / n.fat_base),
-    ]
-    .into_iter()
-    .map(|(color, label, share)| {
-        let track = (width - if wide { 128.0 } else { 64.0 }).max(80.0);
-        rsx! {
-            Grid { height: 21.0,
-                Border { background: pal.track }
-                Border { background: color, width: track * share, horizontal_alignment: HorizontalAlignment::Left }
-                TextBlock { text: label, font_family: ui::roboto(), font_size: 12.0, foreground: pal.on_surface, vertical_alignment: VerticalAlignment::Center,
-                    margin: (track * share + 6.0, 0.0, 0.0, 0.0) }
-            }
+    let (fat, protein, carbs, track_color) = (pal.fat, pal.protein, pal.carbs, pal.track);
+    let doughnut = border().height(140.0).with(move |host| {
+        let pie = PieChart::new();
+        pie.set_legend_position(LegendPosition::Hidden);
+        pie.set_tooltip_position(TooltipPosition::Hidden);
+        pie.set_animations_speed(0.0);
+        for color in [fat, protein, carbs] {
+            let s = PieSeries::new();
+            s.set_numeric_values([5.0]);
+            s.set_fill(Some(color));
+            // Uno's InnerRadius is 60, but its ring, as drawn, runs from a radius of 50 to 60 in
+            // the 140 high chart: the outer edge is the half height less the hover push-out.
+            s.set_inner_radius(50.0);
+            s.set_hover_push_out(10.0);
+            pie.series().add(s.upcast());
         }
-    })
-    .collect();
-    let bars = ui::keyed(bars);
+        host.set_child(Some(pie.upcast()));
+    });
+    // Uno's NutritionChartItem: the share of the daily amount, times 1000; bottom row first.
+    let rows = [(fat, n.fat, n.fat_base), (carbs, n.carbs, n.carbs_base), (protein, n.protein, n.protein_base)];
+    let plot = (width - if wide { 128.0 } else { 64.0 }).max(80.0);
+    let bars_chart = border().height(120.0).with(move |host| {
+        let chart = CartesianChart::new();
+        // The whole box is the plot, as in Uno: no room kept for the hidden axes.
+        chart.set_draw_margin(Some(ferroui_base::Rect::new(0.0, 0.0, plot, 120.0)));
+        chart.set_legend_position(LegendPosition::Hidden);
+        chart.set_tooltip_position(TooltipPosition::Hidden);
+        let x = Axis::new();
+        x.set_visible(false);
+        x.set_min_limit(Some(0.0));
+        x.set_max_limit(Some(1000.0));
+        chart.x_axes().add(x);
+        let y = Axis::new();
+        y.set_visible(false);
+        // A band of 40 a row, as Uno's chart lays its three rows out in 120.
+        y.set_min_limit(Some(-0.5));
+        y.set_max_limit(Some(2.5));
+        chart.y_axes().add(y);
+        let track = RowSeries::new();
+        track.set_numeric_values([1000.0; 3]);
+        track.set_fill(Some(track_color));
+        track.set_stroke(None);
+        track.set_ignores_bar_position(true);
+        track.set_max_bar_width(22.0);
+        track.set_corner_radius(4.0);
+        track.set_padding(1.0);
+        chart.series().add(track.upcast());
+        // One series a nutrient, so each bar has its own colour (Uno colours each point).
+        for (i, (color, value, base)) in rows.into_iter().enumerate() {
+            let s = RowSeries::new();
+            let mut values = [0.0; 3];
+            values[i] = value / base * 1000.0;
+            s.set_numeric_values(values);
+            s.set_fill(Some(color));
+            s.set_stroke(None);
+            s.set_ignores_bar_position(true);
+            s.set_max_bar_width(22.0);
+            s.set_corner_radius(4.0);
+            s.set_padding(1.0);
+            chart.series().add(s.upcast());
+        }
+        host.set_child(Some(chart.upcast()));
+    });
+    let labels: Vec<Element> = rows
+        .iter()
+        .rev()
+        .map(|&(_, value, base)| {
+            let name = if base == n.fat_base { "Fat" } else if base == n.carbs_base { "Carbs" } else { "Protein" };
+            rsx! {
+                TextBlock { text: format!("{name} {value}/{base}g"), font_family: ui::roboto(), font_size: 13.0, foreground: pal.on_surface,
+                    vertical_alignment: VerticalAlignment::Center, margin: (plot * value / base + 4.0, 0.0, 0.0, 0.0) }
+            }
+        })
+        .collect();
+    let labels = ui::keyed(labels);
     rsx! {
         Border { margin: if wide { 40.0 } else { 16.0 }, padding: if wide { 24.0 } else { 16.0 }, background: pal.surface, corner_radius: 24.0,
             StackPanel { spacing: if wide { 24.0 } else { 5.0 },
                 {ui::text("Intake per serving", Type::TitleLarge, pal.on_background).text_alignment(TextAlignment::Center).horizontal_alignment(HorizontalAlignment::Center)}
-                Grid { height: 120.0, margin: (0.0, 8.0, 0.0, 0.0),
-                    {donut}
+                Grid { row_definitions: [px(140.0), px(120.0)], row_spacing: if wide { 24.0 } else { 5.0 },
+                    {doughnut}
                     StackPanel { horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Center,
-                        TextBlock { text: r.calories_amount(), font_family: ui::roboto(), font_size: 20.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
-                        TextBlock { text: "Calories", font_family: ui::roboto(), font_size: 12.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
+                        TextBlock { text: r.calories_amount(), font_family: ui::roboto(), font_size: 22.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
+                        TextBlock { text: "Calories", font_family: ui::roboto(), font_size: 14.0, foreground: pal.on_surface, horizontal_alignment: HorizontalAlignment::Center }
+                    }
+                    Grid { Grid.row: 1,
+                        {bars_chart}
+                        UniformGrid { rows: 3, is_hit_test_visible: false, {labels} }
                     }
                 }
-                StackPanel { spacing: 19.0, margin: (0.0, 16.0, 0.0, 8.0), {bars} }
             }
         }
     }

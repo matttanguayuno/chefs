@@ -143,6 +143,7 @@ dependencies = [
  "chrono",
  "ferroui-base",
  "ferroui-controls",
+ "ferroui-controls-livecharts",
  "ferroui-desktop",
  "ferroui-themes-material",
  "ferroui-view",
@@ -328,6 +329,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferroui-controls-livecharts"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0ced413422b258919d3d62672b0e74043708464d01b240853d3cb9555c4b2677"
+dependencies = [
+ "bitflags",
+ "ferroui-base",
+ "ferroui-build-scan",
+ "ferroui-controls",
+ "ferroui-livecharts",
+]
+
+[[package]]
 name = "ferroui-desktop"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -388,6 +402,17 @@ name = "ferroui-ident-macros"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c003a91e165f439d1b4f11eea1a10805da69bb925865b4e8d4ce68603c80a8bd"
+
+[[package]]
+name = "ferroui-livecharts"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c7f7699def1b053324ba030dd8ef74ec4297390a33433c2dc7c461232e101016"
+dependencies = [
+ "ferroui-base",
+ "ferroui-build-scan",
+ "serde_json",
+]
 
 [[package]]
 name = "ferroui-markup"

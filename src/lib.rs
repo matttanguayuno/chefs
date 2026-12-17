@@ -45,6 +45,8 @@ pub fn scheme(base: MaterialColorScheme, p: &Palette) -> MaterialColorScheme {
 
 /// The Material theme in Chefs' colours, light and dark.
 pub fn material_style() -> Rc<dyn IStyle> {
+    // The chart controls of the Nutrition tab; also registers their engine's types.
+    ferroui_controls_livecharts::register_types();
     let material = MaterialTheme::new();
     material.set_color_scheme(ThemeVariant::light(), &scheme(MaterialColorScheme::light(), &theme::LIGHT));
     material.set_color_scheme(ThemeVariant::dark(), &scheme(MaterialColorScheme::dark(), &theme::DARK));

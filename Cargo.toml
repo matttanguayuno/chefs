@@ -18,6 +18,7 @@ ferroui-base = "=0.6.0"
 ferroui-controls = "=0.6.0"
 ferroui-view = "=0.6.0"
 ferroui-themes-material = "=0.6.0"
+ferroui-controls-livecharts = "=0.6.0"
 ferroui-desktop = { version = "=0.6.0", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
