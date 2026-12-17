@@ -1,8 +1,7 @@
 //! Uno's LiveCookingPage: the video, the steps one page at a time with their ingredients, the
 //! pips and Back / Next / Done!, then the completed page with its rating.
 //!
-//! Uno plays a cooking video here. This build shows the recipe's picture with a play mark on
-//! the same black band instead: FerroUI's video player needs GStreamer on Linux.
+//! The video is Uno's CookingVideo.mp4, in FerroUI's player (see video.rs).
 
 use crate::icons::{glyph, icon, Icon};
 use crate::store::{use_store, Route, Store, Tab};
@@ -14,19 +13,14 @@ use ferroui_controls::primitives::ScrollBarVisibility;
 use ferroui_view::prelude::*;
 use crate::ui::button;
 
-fn video(store: Store, id: u32, wide: bool) -> Element {
+fn video(store: Store, wide: bool) -> Element {
     let pal = store.pal();
-    let r = store.catalogue.recipe(id);
     let width = if wide { (store.width.get() - 120.0) / 2.0 } else { store.width.get() };
     let height = width * 9.0 / 16.0;
     rsx! {
         Grid { name: "Video", background: pal.brand_black,
             Grid { height, vertical_alignment: if wide { VerticalAlignment::Center } else { VerticalAlignment::Top },
-                Border { opacity: 0.6, {ui::recipe_picture(r, CornerRadius::uniform(0.0))} }
-                Border { width: 64.0, height: 64.0, corner_radius: 32.0, background: ferroui_base::media::Color::from_argb(150, 0, 0, 0),
-                    horizontal_alignment: HorizontalAlignment::Center, vertical_alignment: VerticalAlignment::Center,
-                    {glyph(Icon::Play, 40.0, ferroui_base::media::Color::from_rgb(255, 255, 255))}
-                }
+                {crate::video::player(height)}
             }
         }
     }
@@ -179,14 +173,14 @@ pub fn Cooking(id: u32) -> Element {
     let layout = if wide {
         rsx! {
             Grid { Grid.row: 1, background: pal.surface, column_definitions: [star(1.0), star(1.0)],
-                {video(store, id, true)}
+                {video(store, true)}
                 Border { Grid.column: 1, {steps} }
             }
         }
     } else {
         rsx! {
             Grid { Grid.row: 1, background: pal.surface, row_definitions: [auto(), star(1.0)],
-                {video(store, id, false)}
+                {video(store, false)}
                 Border { Grid.row: 1, {steps} }
             }
         }

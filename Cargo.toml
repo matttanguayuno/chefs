@@ -19,10 +19,32 @@ ferroui-controls = "=0.6.0"
 ferroui-view = "=0.6.0"
 ferroui-themes-material = "=0.6.0"
 ferroui-controls-livecharts = "=0.6.0"
+# The cooking video: the player, its controls, and the WinUI theme they are styled by.
+ferroui-media = "=0.6.0"
+ferroui-media-controls = "=0.6.0"
+ferroui-media-video = "=0.6.0"
+ferroui-media-video-controls = "=0.6.0"
+ferroui-themes-winui = "=0.6.0"
 ferroui-desktop = { version = "=0.6.0", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+
+# The video player of each platform.
+[target.'cfg(windows)'.dependencies]
+ferroui-media-windows = { version = "=0.6.0", features = ["controls"] }
+ferroui-media-video-windows = "=0.6.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ferroui-media-linux = { version = "=0.6.0", features = ["controls"] }
+ferroui-media-video-linux = "=0.6.0"
+# The video imports its frames through EGL, so the window draws with EGL where it can.
+ferroui-x11 = "=0.6.0"
+ferroui-opengl = "=0.6.0"
+
+[target.'cfg(target_os = "emscripten")'.dependencies]
+ferroui-media-browser = { version = "=0.6.0", features = ["controls", "skia"] }
+ferroui-media-video-browser = { version = "=0.6.0", features = ["controls", "skia"] }
 
 [features]
 # The desktop program; the web page builds the library without it.

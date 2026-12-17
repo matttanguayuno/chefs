@@ -8,9 +8,16 @@ use ferroui_view::prelude::*;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    AppBuilder::configure::<Application>()
-        .use_platform_detect()
-        .with_material_fonts()
+    let builder = AppBuilder::configure::<Application>().use_platform_detect().with_material_fonts();
+    // On Linux the cooking video hands its frames over through EGL (FerroUI's PortableMedia
+    // sample does the same); GLX and software drawing stay as the fallbacks.
+    #[cfg(target_os = "linux")]
+    let builder = builder.with(std::rc::Rc::new(ferroui_x11::X11PlatformOptions {
+        rendering_mode: vec![ferroui_x11::X11RenderingMode::Egl, ferroui_x11::X11RenderingMode::Glx, ferroui_x11::X11RenderingMode::Software],
+        gl_profiles: vec![ferroui_opengl::GlVersion::new(ferroui_opengl::GlProfileType::OpenGLES, 3, 0)],
+        ..Default::default()
+    }));
+    builder
         .start(
             move |app, _| {
                 app.styles().add(material_style());

@@ -145,8 +145,21 @@ dependencies = [
  "ferroui-controls",
  "ferroui-controls-livecharts",
  "ferroui-desktop",
+ "ferroui-media",
+ "ferroui-media-browser",
+ "ferroui-media-controls",
+ "ferroui-media-linux",
+ "ferroui-media-video",
+ "ferroui-media-video-browser",
+ "ferroui-media-video-controls",
+ "ferroui-media-video-linux",
+ "ferroui-media-video-windows",
+ "ferroui-media-windows",
+ "ferroui-opengl",
  "ferroui-themes-material",
+ "ferroui-themes-winui",
  "ferroui-view",
+ "ferroui-x11",
  "serde",
  "serde_json",
 ]
@@ -463,6 +476,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferroui-media-browser"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d5370962b1c4be995cc5fdd373d9ed05f3abd839e781d1f86e5104550a54151"
+dependencies = [
+ "ferroui-base",
+ "ferroui-browser",
+ "ferroui-media",
+ "ferroui-media-controls",
+ "ferroui-opengl",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "ferroui-media-camera"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -498,12 +525,51 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferroui-media-linux"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd78d4fe57b72b6c0ad983fcc1be6b71f2f1e56948c5723c83a683ef81f81ac1"
+dependencies = [
+ "cc",
+ "ferroui-base",
+ "ferroui-media",
+ "ferroui-media-controls",
+ "ferroui-media-opengl",
+ "ferroui-opengl",
+ "pkg-config",
+]
+
+[[package]]
+name = "ferroui-media-opengl"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aac41219a72512ab472ade078834ed499435ccb4303786320fad442d4e1b7ed8"
+dependencies = [
+ "ferroui-base",
+ "ferroui-media",
+ "ferroui-media-controls",
+ "ferroui-opengl",
+]
+
+[[package]]
 name = "ferroui-media-video"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "efd12e3ee7ca7d13596b1ff2bd61515c124a40f580a09e0ca45c615e7332419c"
 dependencies = [
  "ferroui-media",
+]
+
+[[package]]
+name = "ferroui-media-video-browser"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "05ec9d75a46db9c26d9f44cae2a15675efe404911a2118185fdf8b5e18895767"
+dependencies = [
+ "ferroui-browser",
+ "ferroui-media-browser",
+ "ferroui-media-video",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -517,6 +583,44 @@ dependencies = [
  "ferroui-controls",
  "ferroui-media-controls",
  "ferroui-media-video",
+]
+
+[[package]]
+name = "ferroui-media-video-linux"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b803d8717ecb004c1c54716f0f4116dfc8b744f04327e9332f41faeec2f3e44d"
+dependencies = [
+ "ferroui-media",
+ "ferroui-media-linux",
+ "ferroui-media-opengl",
+ "ferroui-media-video",
+]
+
+[[package]]
+name = "ferroui-media-video-windows"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6f2a6380dcea13ed0cdc53c53e3d7e420def42c72698970b35fe13bf29afd4aa"
+dependencies = [
+ "ferroui-media",
+ "ferroui-media-opengl",
+ "ferroui-media-video",
+ "ferroui-media-windows",
+]
+
+[[package]]
+name = "ferroui-media-windows"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef901cf455fd77281054e2873ca0cc3b016ca821810d9a21c59252aa406ee020"
+dependencies = [
+ "cc",
+ "ferroui-base",
+ "ferroui-media",
+ "ferroui-media-controls",
+ "ferroui-media-opengl",
+ "ferroui-opengl",
 ]
 
 [[package]]
@@ -630,6 +734,21 @@ dependencies = [
  "ferroui-media-camera-controls",
  "ferroui-media-video-controls",
  "material-colors",
+]
+
+[[package]]
+name = "ferroui-themes-winui"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5f7ae1d321dde3c5b1f62330256b38b3c928631f9f0ee13bb39ff75e1fafe91d"
+dependencies = [
+ "ferroui-base",
+ "ferroui-build",
+ "ferroui-controls",
+ "ferroui-dialogs",
+ "ferroui-markup-xaml",
+ "ferroui-media-camera-controls",
+ "ferroui-media-video-controls",
 ]
 
 [[package]]

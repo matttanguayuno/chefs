@@ -13,6 +13,7 @@ pub mod shots;
 pub mod store;
 pub mod theme;
 pub mod ui;
+mod video;
 
 #[cfg(test)]
 mod tests;
@@ -47,6 +48,9 @@ pub fn scheme(base: MaterialColorScheme, p: &Palette) -> MaterialColorScheme {
 pub fn material_style() -> Rc<dyn IStyle> {
     // The chart controls of the Nutrition tab; also registers their engine's types.
     ferroui_controls_livecharts::register_types();
+    // The cooking video's player, and the WinUI theme of its controls.
+    ferroui_media_video_controls::register_types();
+    ferroui_themes_winui::register_types();
     let material = MaterialTheme::new();
     material.set_color_scheme(ThemeVariant::light(), &scheme(MaterialColorScheme::light(), &theme::LIGHT));
     material.set_color_scheme(ThemeVariant::dark(), &scheme(MaterialColorScheme::dark(), &theme::DARK));
