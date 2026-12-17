@@ -12,6 +12,7 @@ pub mod settings;
 pub mod shots;
 pub mod store;
 pub mod theme;
+mod tiles;
 pub mod ui;
 mod video;
 
